@@ -9,5 +9,102 @@
     <label class="slider">Count to <select class="fsel" id="ctN"></select></label>
   </div>
   <canvas id="c4017" width="800" height="250"></canvas>
+  <p class="hint">Not sure what pins 12, 13, 14 and 15 really do? The <a href="#s4017b" class="navlink">pin-by-pin part below</a> builds the chaser one pin at a time, with a chart for each step.</p>
   <x-chip-widgets chip="4017" name="CD4017"/>
+
+  <div id="s4017b">
+  <h3 class="cx-h">🪜 Pin by pin: building the LED chaser one step at a time</h3>
+  <p class="tldr">Inside, the 4017 is a <b>counter</b> (a number from 0 to 9) and a <b>decoder</b> that lights output Q<i>number</i>. <b>Pin 14 (CLK)</b> is the <b>"next" button</b>: the count goes up by one each time its voltage <b>rises</b> past the middle. <b>Pin 15 (RST)</b> is the <b>"back to 0" button</b> (held high = stay at 0). <b>Pin 13 (INH)</b> is a <b>freeze switch</b> (high = ignore the clock). <b>Pin 12 (CO)</b> is a slow output: one pulse every 10 counts.</p>
+  <p>Step 0 covers power and the 10 outputs. Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 8 down the left, 16 to 9 down the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). Notice how scattered the outputs are: Q0 is on pin 3, Q1 on pin 2, Q2 on pin 4… The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="q4Steps"></div>
+  <div class="controls">
+    <button id="q4Clk" data-steps="1 2">👆 STEP button (pin 14)</button>
+    <span data-steps="1" class="hint">Pin 14:</span><span id="q4Cap" data-steps="1"></span>
+    <button id="q4Rst" data-steps="2">👆 RESET button (pin 15)</button>
+    <button id="q4Inh" data-steps="3">👆 FREEZE button (pin 13)</button>
+    <span data-steps="3 4 5" class="hint">555 clock:</span><span id="q4F" data-steps="3 4 5"></span>
+    <span data-steps="5" class="hint">Count to:</span><span id="q4N" data-steps="5"></span>
+    <button id="q4Pow">🔌 Power off and on</button>
+    <button id="q4Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="q4Spd"></span>
+  </div>
+  <canvas id="c4017s" width="800" height="470"></canvas>
+
+  <div class="box q4step" data-step="0">
+    <h4>Step 0 · Pins 16, 8 and the 10 outputs: power and the display</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 8 (VSS)</b> to ground and <b>pin 16 (VDD)</b> to +9 V, with a <b>100 nF</b> capacitor from pin 16 to ground right beside the chip. <i>Why:</i> the chip needs power, and the 100 nF is a small local reserve for the quick current gulps each time an output switches.</li>
+      <li>On each output (Q0 to Q9) an <b>LED</b>, anode on the pin. The cathodes of the 7 LEDs on the left side go together to <b>one 470 Ω</b> to ground, the 3 on the right side to another 470 Ω. <i>Why only one resistor for several LEDs?</i> Only one output is high at a time, so only one LED is lit and one resistor is enough. (The minimal circuit above uses one resistor for all 10: both work.)</li>
+      <li>For this test only: pins <b>13, 14 and 15 to ground</b>. Steps 1 to 3 explain each of them. <b>Never leave them unconnected:</b> a floating CMOS input picks up any nearby voltage (even your finger) and counts, resets or freezes at random.</li>
+      <li>Pin 12 (CO) stays unconnected: it's an output, and an unused output can be left alone (unlike an input).</li>
+    </ol>
+    <p><b>What happens:</b> one LED is lit and nothing moves, because nothing gives clock pulses yet. Press <b>🔌 Power off and on</b> a few times: each time, a <b>different</b> LED may light. At power-up the counter starts at a random number. That's why a real circuit sends a reset at start (step 2).</p>
+    <p><b>Why is the lit output only at about 5.8 V, not 9 V?</b> A CMOS output is weak: it behaves like 9 V behind a ~400 Ω resistor. With the LED and 470 Ω, about 8 mA flows, and 400 Ω × 8 mA = 3.2 V is lost inside the chip. That's fine for an LED, but don't ask more than ~10 mA from one output: for a relay or a bigger load, use a transistor.</p>
+  </div>
+  <div class="box q4step" data-step="1">
+    <h4>Step 1 · Pin 14 (CLK): the "next" button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Power and LEDs as in step 0. Pins 13 and 15 still to ground.</li>
+      <li>A <b>10 kΩ from pin 14 to ground</b> (a <b>pull-down</b>: it holds pin 14 at 0 V when nothing else touches it).</li>
+      <li>A <b>push button</b> from pin 14 to +9 V.</li>
+      <li>Variant: a <b>1 µF</b> capacitor from pin 14 to ground (choose "button + 1 µF").</li>
+    </ol>
+    <p><b>What happens:</b> the counter moves one step each time pin 14 <b>rises</b> above about 5.5 V (a <b>rising edge</b>). Holding the button or releasing it does nothing; only the moment it goes up counts. To count again, pin 14 must first fall back below ~3.5 V.</p>
+    <p><b>The surprise: "button alone".</b> Press a few times and compare: the status line shows how many times you pressed and how many steps the counter moved. Often it moves 2, 3 or 4 steps per press! A real button <b>bounces</b>: its metal contacts hit and spring apart a few times during the first milliseconds. You see one press; the 4017 is fast enough to see 3 rising edges.</p>
+    <p><b>The fix: the 1 µF.</b> When the contact touches, the capacitor fills almost at once. During the tiny bounce gaps it has to empty through the 10 kΩ, which takes about 10 ms, far longer than a bounce. So pin 14 stays high and there's only one clean rising edge. The two thresholds (5.5 V to count, 3.5 V to re-arm) are a built-in <b>Schmitt trigger</b>: a slow or noisy voltage still gives a single clean edge.</p>
+    <p><b>Why the pull-down?</b> Without it, pin 14 floats when the button is released and can drift up and down by itself: random counting. The 10 kΩ keeps it clearly low and lets only 0.9 mA flow when you press.</p>
+  </div>
+  <div class="box q4step" data-step="2">
+    <h4>Step 2 · Pin 15 (RST): the "back to 0" button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 1 with the 1 µF (clean steps).</li>
+      <li>Remove the wire from pin 15 to ground. Put a <b>10 kΩ pull-down</b> from pin 15 to ground and a <b>push button</b> from pin 15 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> step a few times, then press RESET: the count jumps <b>straight to Q0</b> (it doesn't count through 9). While you hold RESET, the STEP button does nothing: reset beats the clock. Release it and counting starts again from 0.</p>
+    <p><b>Why reset is "active high":</b> on the 555, pin 4 stops the chip when it is <b>low</b>, so it's normally tied to +9 V. On the 4017 it's the opposite: pin 15 resets when it is <b>high</b>, so it's normally tied (or pulled down) to ground. Always check which way a reset works in the pinout.</p>
+    <p><b>Reset at power-up:</b> to always start at Q0 (step 0 showed a random start), put a 100 nF from pin 15 to +9 V instead of the button. At switch-on the empty capacitor briefly pulls pin 15 high, then the 10 kΩ brings it back to 0 V within about a millisecond: one automatic reset.</p>
+  </div>
+  <div class="box q4step" data-step="3">
+    <h4>Step 3 · Pin 13 (INH): the freeze switch</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Replace the STEP button with a <b>555 blinker</b> (project 9): its pin 3 goes to pin 14. Now the clock ticks by itself. (A 555 output switches cleanly: no bounce, no capacitor needed.)</li>
+      <li>Pin 15 back to ground.</li>
+      <li>Remove the wire from pin 13 to ground. Put a <b>10 kΩ pull-down</b> from pin 13 to ground and a <b>push button</b> from pin 13 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the LEDs chase. Hold FREEZE: pin 13 goes high and the lit LED <b>stays where it is</b>, even though the chart shows the clock still ticking. Release: it carries on from the same place (not from 0). That's the difference with RESET.</p>
+    <p><b>What is it for?</b> "Count while a condition is true": a stop button on the chaser, or a dice that only rolls while you hold a button (project 13 does it by stopping the 555 instead; INH does the same job on the 4017 side, and the 555 can keep running). INH is also called <b>ENABLE</b> (inverted: low = enabled), which is why it shows as EN on the chip drawing above.</p>
+  </div>
+  <div class="box q4step" data-step="4">
+    <h4>Step 4 · Pin 12 (CO): one pulse every 10 counts</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 3 (555 clock, pin 13 to ground, pin 15 to ground).</li>
+      <li>From pin 12: a <b>1 kΩ</b> → an <b>LED</b> → ground.</li>
+    </ol>
+    <p><b>What happens:</b> the CO LED is on during counts 0 to 4 and off during 5 to 9. On the chart, CO is a square wave <b>10 times slower</b> than the clock. It rises each time the count wraps from 9 back to 0.</p>
+    <p><b>Why it matters:</b> that rising edge is exactly what a CLK pin wants. Wire pin 12 to pin 14 of a <b>second 4017</b>: the first counts units, the second counts tens, so the pair counts to 100. This "divide by 10" also makes slow timings from a fast clock.</p>
+  </div>
+  <div class="box q4step" data-step="5">
+    <h4>Step 5 · Count to N: an output wired to pin 15</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 555 clock. Remove the wire from pin 15 to ground.</li>
+      <li>A wire from <b>pin 15</b> to the output Q<i>N</i> (for example Q6 on pin 5 to count 0 to 5, like the dice in project 13). The schematic shows this wire as two yellow labels instead of a long line across the chip.</li>
+    </ol>
+    <p><b>What happens:</b> it counts 0, 1 … N−1, then back to 0. The LED on Q<i>N</i> never lights. When the count reaches N, Q<i>N</i> goes high, which presses RESET at once, so the count drops to 0 in about 0.0000002 s. The chart shows that very short spike on pin 15, drawn wider than it really is so you can see it.</p>
+    <p><b>Why no pull-down on pin 15 now?</b> The output Q<i>N</i> holds it low (0 V) all the time except during the spike. A wire to an output is never floating. Pick "10" to see the normal 0 to 9 count: then pin 15 goes back to ground.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>Why do the inputs need pull-downs here, while the 555 used pull-ups?</b> It depends on what counts as "pressed". On the 555, pin 2 acts when it goes <b>low</b>, so it rests high (pull-up) and the button pulls it to ground. On the 4017, CLK counts on a <b>rise</b>, RST and INH act when <b>high</b>, so they rest low (pull-down) and the button pulls them to +9 V.</p>
+    <p><b>Why does a floating input matter so much on this chip?</b> A CMOS input takes almost no current (less than a millionth of a mA). That's why a pull-up or pull-down of 10 kΩ, or even 100 kΩ, is enough to hold it. But with nothing connected, the tiniest stray charge (your hand, a nearby wire) moves it across the threshold.</p>
+    <p><b>Why does the counter count the rise and not the press?</b> Counting a level ("is it high?") would count thousands of times while you hold the button. An <b>edge</b> happens once per press, which is exactly one event to count.</p>
+    <p><b>Can I clock the 4017 with the 555 at any speed?</b> Yes, from 0 up to several MHz at 9 V. Above about 25 steps per second the chase is too fast to see, and above ~50 Hz the LEDs look like they're all dimly on.</p>
+  </div>
+  </div>
 </section>

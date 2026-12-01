@@ -10,5 +10,125 @@
   </div>
   <canvas id="c555" width="800" height="300"></canvas>
   <p class="hint">Frequency = 1.44 ÷ ((R1 + 2×R2) × C). Pick 10 nF and the blinking becomes an audible <b>tone</b>: that's how cheap buzzers, sirens and the classic "Atari Punk Console" synth work.</p>
+  <p class="hint">Pins 2, 5, 6 and 7 still unclear? The <a href="#s555b" class="navlink">pin-by-pin part below</a> builds the blinker one pin at a time, with a chart for each step.</p>
   <x-chip-widgets chip="555" name="NE555"/>
+
+  <div id="s555b">
+  <h3 class="cx-h">🪜 Pin by pin: building the blinker one step at a time</h3>
+  <p class="tldr">Inside, the 555 is a <b>memory</b> (ON or OFF) with two "buttons": <b>pin 2</b> is the <b>ON button</b> (pressed when its voltage falls below ⅓ of the supply), <b>pin 6</b> is the <b>OFF button</b> (pressed when its voltage rises above ⅔). <b>Pin 7</b> is a <b>drain tap</b> to ground, open while the memory is OFF. <b>Pin 5</b> moves the ⅓ and ⅔ marks. The blinker is just a capacitor that presses both buttons by itself.</p>
+  <p>Step 0 quickly covers the four simple pins (<b>1, 8, 4, 3</b>: power, reset, output). Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 4 down the left, 8 to 5 up the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="s5Steps"></div>
+  <div class="controls">
+    <button id="s5Rst" data-steps="0">👆 RESET button (pin 4)</button>
+    <button id="s5On" data-steps="1 2 3 4">👆 ON button (pin 2)</button>
+    <button id="s5Off" data-steps="2 3">👆 OFF button (pin 6)</button>
+    <span data-steps="4" class="hint">R =</span><span id="s5R" data-steps="4"></span>
+    <span data-steps="5" class="hint">R1 =</span><span id="s5R1" data-steps="5"></span>
+    <span data-steps="5" class="hint">R2 =</span><span id="s5R2" data-steps="5"></span>
+    <span data-steps="6" class="hint">Pin 5:</span><span id="s5P5" data-steps="6"></span>
+    <span data-steps="6"><x-slider id="s5V5" min="2" max="8" step="0.1" value="6">Pot voltage</x-slider></span>
+    <button id="s5Pow">🔌 Power off and on</button>
+    <button id="s5Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="s5Spd"></span>
+  </div>
+  <canvas id="c555s" width="800" height="430"></canvas>
+
+  <div class="box s5step" data-step="0">
+    <h4>Step 0 · Pins 1, 8, 4 and 3: power, reset, output</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 1 (GND)</b> to ground and <b>pin 8 (VCC)</b> to +9 V, with a 100 nF capacitor from pin 8 to ground right beside the chip. <i>Why:</i> like every chip, the 555 needs power. The 100 nF is a small local reserve that covers the quick current gulps each time the output switches.</li>
+      <li><b>Pin 3 (OUT)</b> → 470 Ω → LED → ground. <i>Why:</i> pin 3 is the result. It's either high (about 1.7 V under the supply, so 7.3 V here) or low (0 V), and can give up to ~200 mA. The 470 Ω limits the LED to about 11 mA.</li>
+      <li><b>Pin 4 (RESET)</b>: a 10 kΩ to +9 V and a push button to ground. Normally you just wire it to +9 V; the button is only here to show what it does.</li>
+      <li>For this test only: pins 2 and 6 to ground (we'll see why in steps 1 and 2: it means "always ON").</li>
+      <li><b>Pin 5</b>: 10 nF to ground. Not really needed in this step: pins 2 and 6 sit firmly at 0 V, far from the ⅓ and ⅔ marks, so a little wobble of the marks changes nothing. It stays because every 555 circuit has it and the next steps need steady marks (step 6 shows why). Never wire pin 5 straight to ground or +9 V: that would move the marks to 0 V or 9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the LED is on. Hold RESET: pin 4 falls below 0.7 V, the chip stops and pin 3 goes to 0 V, whatever the other pins say. Release: it runs again. The chart shows that pin 8 never moves, and that the current out of pin 3 is about 11 mA while the LED is lit.</p>
+    <p><b>Why have a reset at all?</b> It's an off switch that beats everything: in the dice project (13) the button on pin 4 starts and stops the rolling. Never leave it unconnected: a floating pin 4 can stop the chip at random.</p>
+  </div>
+  <div class="box s5step" data-step="1">
+    <h4>Step 1 · Pin 2 (TRIG): the ON button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Pins 8 and 4 to +9 V, pin 1 to ground, pin 3 → 470 Ω → LED → ground (the part you know).</li>
+      <li>A <b>10 kΩ</b> from pin 2 to +9 V (a <b>pull-up</b>: it holds pin 2 at 9 V when nothing else touches it).</li>
+      <li>A <b>push button</b> from pin 2 to ground.</li>
+      <li>Pin 6 straight to ground (so the OFF button is never pressed in this step). Pin 5: 10 nF to ground (step 6 explains it).</li>
+    </ol>
+    <p><b>What happens:</b> pin 2 sits at 9 V. The "⅓ watcher" inside compares it with 3 V (⅓ of 9 V). Hold the ON button: pin 2 falls to 0 V, below 3 V, so the memory goes <b>ON</b> and the LED lights. <b>Release it: the LED stays on.</b> The chip remembers. Only a power cycle (or pin 4) turns it off, because nothing presses the OFF button yet.</p>
+    <p><b>Why "below ⅓" and not "button pressed"?</b> The chip doesn't see buttons, only voltages. Anything that pulls pin 2 under 3 V is a "press": a button, a sensor, or (step 5) a capacitor that has emptied.</p>
+    <p><b>Why the pull-up?</b> Without it, pin 2 would "float" when the button is released: it could drift below 3 V by itself and switch the chip on at random. The 10 kΩ keeps it clearly high, and is big enough that pressing the button only lets 0.9 mA flow.</p>
+  </div>
+  <div class="box s5step" data-step="2">
+    <h4>Step 2 · Pin 6 (THR): the OFF button</h4>
+    <p><b>Build:</b> keep step 1, but take pin 6 off ground and add:</p>
+    <ol>
+      <li>A <b>10 kΩ</b> from pin 6 to ground (a <b>pull-down</b>: holds pin 6 at 0 V).</li>
+      <li>A second <b>push button</b> from pin 6 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the "⅔ watcher" compares pin 6 with 6 V (⅔ of 9 V). Press the OFF button: pin 6 jumps to 9 V, above 6 V, so the memory goes <b>OFF</b> and the LED goes out. It stays off after you release. You now have an ON button and an OFF button: that's exactly what the 555's memory (a <b>flip-flop</b>) is.</p>
+    <p><b>Hold both at once:</b> pin 2 wins, the output stays ON. On the 555, the trigger always has the last word.</p>
+    <p><b>Why two different marks (⅓ and ⅔)?</b> So that there's a gap between "turn on" and "turn off". In step 5, the capacitor travels across that gap, and the time it takes is the blink time.</p>
+  </div>
+  <div class="box s5step" data-step="3">
+    <h4>Step 3 · Pin 7 (DIS): the drain tap</h4>
+    <p><b>Build:</b> keep step 2 and add:</p>
+    <ol>
+      <li>From +9 V: a <b>1 kΩ</b>, then a second LED (anode towards the resistor, cathode towards pin 7).</li>
+    </ol>
+    <p><b>What happens:</b> the two LEDs are <b>opposite</b>. Inside, pin 7 is the collector of a transistor whose emitter is on ground. When the memory is <b>OFF</b>, that transistor conducts: pin 7 is connected to ground, current flows through the second LED (about 7 mA) and it lights. When the memory is <b>ON</b>, the transistor is open: pin 7 is "not connected" and the second LED is dark.</p>
+    <p><b>Water analogy:</b> pin 7 is a drain at the bottom of a tank. OFF = drain open, ON = drain closed.</p>
+    <p><b>Why is it needed?</b> On its own it just pulls things to ground. Its real job (step 4) is to <b>empty the timing capacitor</b> at the right moment, so the next cycle starts from low again. Pin 7 can only <b>pull down</b>: it never supplies current, so it always needs a resistor to + (here 1 kΩ + LED).</p>
+  </div>
+  <div class="box s5step" data-step="4">
+    <h4>Step 4 · A capacitor presses the OFF button: the one-shot timer</h4>
+    <p><b>Build:</b> keep the ON button on pin 2 (with its pull-up). Remove the OFF button, its pull-down and the second LED, then:</p>
+    <ol>
+      <li>Join pin 6 and pin 7 with a wire.</li>
+      <li>A resistor <b>R</b> from that pair to +9 V.</li>
+      <li>A <b>10 µF</b> capacitor from that pair to ground (− leg to ground).</li>
+    </ol>
+    <p><b>What happens:</b> at rest the memory is OFF, so pin 7 drains the capacitor: it stays at 0 V. Press ON: the drain closes and the capacitor <b>fills through R</b> (the curve on the chart). When it reaches 6 V (⅔), it "presses" pin 6 by itself: the memory goes OFF, pin 7 opens the drain and empties the capacitor <b>at once</b>. The LED stayed on for <b>1.1 × R × C</b> seconds, however briefly you pressed.</p>
+    <p><b>Why join 6 and 7?</b> Pin 6 watches the capacitor, pin 7 empties it. Together: "when full enough, turn off and empty". Bigger R or bigger C = slower filling = a longer pulse. This is the <b>monostable</b> (one-shot) mode: staircase lights, delays, debouncing a button. If you keep holding the button past the end, pin 2 wins (step 2) and the LED stays on until you let go.</p>
+  </div>
+  <div class="box s5step" data-step="5">
+    <h4>Step 5 · The capacitor presses both buttons: the blinker</h4>
+    <p><b>Build:</b> remove the button and its pull-up, then:</p>
+    <ol>
+      <li><b>R1</b> from +9 V to pin 7.</li>
+      <li><b>R2</b> from pin 7 to pin 6.</li>
+      <li>Join pin 6 and pin 2 with a wire (they are on opposite sides of the chip, so the wire crosses over it).</li>
+      <li>The <b>10 µF</b> capacitor from pins 2 + 6 to ground.</li>
+    </ol>
+    <p><b>What happens:</b> the capacitor fills through <b>R1 + R2</b> (memory ON, LED on). At 6 V it presses OFF (pin 6): pin 7 opens the drain, and the capacitor empties, but this time <b>through R2</b>, so it takes time. At 3 V it presses ON (pin 2): the drain closes and it fills again. It bounces between 3 V and 6 V forever: that's the blink. The 3rd chart shows the current in the capacitor: positive while filling, negative while emptying.</p>
+    <p><b>Read the amber markers on the schematic:</b> they show the drop across R1 and R2, with an arrow for the current's direction. While filling, the current goes down through R1 and R2 into the capacitor (both ↓), and R2, the big one, takes most of the drop. While emptying, pin 7 is at 0.1 V: R1 takes almost the whole 9 V (↓ into pin 7), and R2's current turns around (↑): the capacitor now pushes its charge back up through R2 into pin 7. The grey values show that the long wire, pin 2, pin 6 and the capacitor are always at the same voltage: one node.</p>
+    <p><b>Why R2?</b> Without it, pin 7 would empty the capacitor at once (like step 4) and the "off" time would be almost zero. R2 sets how long the LED stays off: 0.693 × R2 × C.</p>
+    <p><b>Why R1?</b> While the drain is open, pin 7 is a short to ground. R1 is all that stops +9 V from pouring straight into it: the 4th chart shows that current (about 9 V ÷ R1). <b>Try R1 = 0</b> to see why it's never left out. R1 is also part of the on time, 0.693 × (R1 + R2) × C, so the LED is always on a bit longer than off.</p>
+  </div>
+  <div class="box s5step" data-step="6">
+    <h4>Step 6 · Pin 5 (CTRL): moving the marks</h4>
+    <p><b>Inside:</b> the ⅓ and ⅔ marks come from three equal 5 kΩ resistors between +9 V and ground. Pin 5 is wired straight to the ⅔ point (6 V), and the ⅓ mark is always half of it.</p>
+    <p><b>Build</b> the blinker from step 5 (R1 = 1 kΩ, R2 = 47 kΩ) and choose what goes on pin 5:</p>
+    <ol>
+      <li><b>10 nF to ground</b> (the normal choice): the capacitor smooths the mark, it stays at exactly 6 V. Steady blinking.</li>
+      <li><b>Nothing</b>: it works, but the mark wobbles with every bit of noise on the supply (for example the dip each time the LED switches). The blink timing jitters. In an audio circuit you'd hear a rough, unsteady tone.</li>
+      <li><b>A voltage of your choice</b> (the middle leg of a 10 kΩ potentiometer between +9 V and ground): the marks move. Lower = the capacitor travels a shorter way = <b>faster</b>. Higher = <b>slower</b>.</li>
+    </ol>
+    <p><b>Why is it useful?</b> Changing pin 5 with another signal changes the frequency without touching R or C: sirens, the two-tone "pin-pon" (circuit project 17), synth vibrato.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>In step 4, why does pin 6 rise slowly? Does part of the voltage go into the capacitor instead of pin 6?</b> Not quite: pin 6 is wired to the capacitor's + leg, so pin 6's voltage <i>is</i> the capacitor's voltage. Nothing is shared between them, and pin 6 takes no current. What's shared is the 9 V between <b>R</b> and the <b>capacitor</b>: V(R) + V(capacitor) = 9 V. The capacitor's voltage rises only as charge comes in, and charge comes in through R, which limits the flow. At the start the capacitor is at 0 V, so all 9 V is across R: the most current (90 µA with 100 kΩ), the fastest rise. As the capacitor fills, less voltage is left across R, so less current flows and the rise slows down: that's why the curve bends. Reaching ⅔ (6 V) always takes 1.1 × R × C, hence the formula. 💧 A tank filled through a narrow pipe from a reservoir: the fuller the tank, the less pressure difference pushes water in. Pin 6 is a level gauge on the tank.</p>
+    <p><b>So does the voltage "flow" towards ground, and do all the wires along the way get the same value?</b> Voltage doesn't flow: <b>current</b> flows (from + to −, through the parts). Voltage is a <b>level</b> at each point, like a water height measured from the ground. Everything joined by plain wire is one point (a <b>node</b>) and has the <b>same</b> voltage: in step 4, pin 6, pin 7, the bottom of R and the capacitor's + leg are one node, which is why they always show the same value and the same wire colour on the schematic. The voltage only changes <b>across a part</b> (resistor, LED, capacitor): that's the "drop". Going from +9 V to ground through any path, the drops always add up to 9 V.</p>
+    <p><b>In step 3, LED 2 is lit but pin 7 shows only 0.1 V. Shouldn't there be 9 − 2 = 7 V left after the LED?</b> The "leftover" 7 V doesn't stay at pin 7: the <b>1 kΩ resistor takes it</b>. Follow the path from +9 V to ground: 1 kΩ → LED → pin 7 → the open drain transistor → ground. The drops add up to 9 V: transistor ≈ 0.1 V, LED ≈ 2 V, so the resistor gets the rest, 6.9 V. That sets the current: 6.9 V ÷ 1 kΩ = 6.9 mA. A resistor has no fixed drop: it takes whatever voltage is left, and the current settles where everything adds up. On the schematic: 9 V above the resistor, 2.1 V between the resistor and the LED, 0.1 V at pin 7. When the drain closes, no current flows, so the resistor drops nothing and the point between it and the LED goes back up to 9 V.</p>
+    <p><b>When I press the RESET button (step 0), does the current go through the resistor to ground instead of into pin 4?</b> Yes. The current flows +9 V → 10 kΩ → button → ground: 9 V ÷ 10 kΩ = 0.9 mA, and almost none goes into pin 4. That's fine, because pin 4 doesn't need current: it only <b>looks at its voltage</b>, like a pressure gauge on a pipe. Button released: no current flows in the resistor, so it "loses" no voltage and pin 4 sees the full 9 V. Button pressed: pin 4 is joined straight to ground, so it sees 0 V, and the whole 9 V is across the resistor. The resistor is there so the button doesn't short +9 V to ground (without it, the current would be huge). It's the same trick for every button on a chip input: the pull-ups on pins 2 and 4, the pull-down on pin 6.</p>
+    <p><b>Why does pin 4 get a 10 kΩ, but pin 8 doesn't?</b> Two reasons. 1) The resistor is only there because of the <b>button</b>: normally pin 4 is wired straight to +9 V with no resistor (steps 1 to 6). With a button to ground, you need something that can "give way" when the button is pressed, otherwise it's a short. Nothing ever pulls pin 8 to ground, so it needs nothing. 2) Pin 8 is the <b>power input</b>: the whole chip and everything on pin 3 drink through it (a few mA for the chip, ~11 mA for the LED, up to 200 mA). A resistor "eats" a voltage equal to current × resistance: 15 mA × 10 kΩ would be 150 V, so in practice the chip would get almost nothing and stop working. Pin 4 only <i>reads</i> a voltage and takes a fraction of a mA, so through 10 kΩ it loses almost nothing.</p>
+    <p><b>Why does the output stay ON when I release the button in step 1?</b> Because the 555 has a memory inside. Pin 2 only <i>sets</i> it; it takes pin 6 (or pin 4) to clear it.</p>
+    <p><b>Are pins 2 and 6 inputs or outputs?</b> Inputs: they only <i>look</i> at a voltage and take almost no current. That's why a big resistor and a capacitor are enough to drive them.</p>
+    <p><b>What's the difference between pin 3 and pin 7?</b> Pin 3 pushes current out (up to ~200 mA) <i>and</i> pulls it in: it's the real output. Pin 7 can only pull to ground, and only while the output is OFF. They switch at the same moment, in opposite directions.</p>
+    <p><b>What's the difference between pin 4 (reset) and pin 6?</b> Pin 6 is a "soft" OFF that the capacitor uses every cycle. Pin 4 is an emergency stop: while it's low, nothing (not even pin 2) can turn the chip on.</p>
+    <p><b>Why are pins 2 and 6 joined in the blinker but not in the one-shot?</b> In the blinker, the capacitor must restart the cycle by itself (empty → press ON). In the one-shot, you want a person or a sensor to start each pulse, so pin 2 stays on the button.</p>
+  </div>
+  </div>
 </section>

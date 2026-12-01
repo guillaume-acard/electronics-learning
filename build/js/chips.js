@@ -47,7 +47,10 @@ function sectionMenu(menuId,opts={}){const menu=document.getElementById(menuId);
   function select(id){if(!ids.includes(id))return false;ids.forEach(k=>{document.getElementById(k).hidden=k!==id;});
     links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));const act=links[ids.indexOf(id)];
     if(window.innerWidth<820)menu.scrollLeft=act.offsetLeft-menu.clientWidth/2+act.clientWidth/2;if(opts.onSelect)opts.onSelect(id);return true;}
-  function fromHash(){if(!select(location.hash.slice(1))&&!links.some(a=>a.classList.contains('active')))select(opts.first||ids[0]);}
+  function fromHash(){const h=location.hash.slice(1),el=h&&!ids.includes(h)&&document.getElementById(h),   // an id inside a section: open that section
+    sec=el&&ids.find(k=>document.getElementById(k).contains(el));
+  if(sec){select(sec);el.scrollIntoView();return;}
+  if(!select(h)&&!links.some(a=>a.classList.contains('active')))select(opts.first||ids[0]);}
   ids.forEach((id,i)=>{const d=document.createElement('div');d.className='qnav';
     d.innerHTML=(i>0?`<a class="navlink" href="#${ids[i-1]}">← ${label(links[i-1])}</a>`:'<span></span>')+(i<ids.length-1?`<a class="navlink" href="#${ids[i+1]}">${label(links[i+1])} →</a>`:'');
     document.getElementById(id).appendChild(d);});
@@ -678,6 +681,165 @@ function draw4017(dt){const f=+$('ctF').value;if(f>0){CT.acc+=dt*f;while(CT.acc>
 loop((dt,now)=>{draw4017(dt);});
 })();
 
+// ===== 4017 pin by pin: six small circuits (one per step), simulated, with a live schematic and a chart =====
+(function(){
+const c=$('c4017s');if(!c)return;const ctx=c.getContext('2d');
+const VCC=9,H=0.001,SPAN=6,HI=5.5,LO=3.5,ROUT=400;   // Schmitt thresholds of the CLK input; a CMOS output ≈ 9 V behind ~400 Ω
+const QPIN=[3,2,4,7,10,1,5,6,9,11];                    // output Qn is on pin QPIN[n]
+const S={step:0,cnt:0,t:0,acc:0,hist:[],cur:null,off:0,btn:false,contact:false,bq:[],v14:0,clkHi:false,rst:false,inh:false,cap:false,f:2,N:10,presses:0,moves:0,pk:0,spikes:0,paused:false,spd:1};
+function reset(){S.cnt=S.step===0?Math.floor(Math.random()*10):0;S.hist=[];S.cur=null;S.off=0;S.btn=S.contact=false;S.bq=[];S.v14=0;S.clkHi=false;S.presses=S.moves=S.spikes=0;S.pk=0;}
+function show(){document.querySelectorAll('#s4017b [data-steps]').forEach(el=>{if(el.dataset.disp===undefined)el.dataset.disp=el.style.display;
+    el.style.display=el.dataset.steps.split(' ').includes(''+S.step)?el.dataset.disp:'none';});
+  document.querySelectorAll('#s4017b .q4step').forEach(el=>{el.style.display=+el.dataset.step===S.step?'':'none';});}
+// a real button bounces: the contact opens and closes a few times during the first milliseconds
+function bounce(on){S.contact=on;S.bq=[];let t=S.t;const n=on?1+Math.floor(Math.random()*2):Math.floor(Math.random()*2);   // press: 1-2 bounces, release: 0-1 → 2 to 4 rising edges per press
+  for(let i=0;i<n;i++){t+=0.001+Math.random()*0.002;S.bq.push([t,!on]);t+=0.001+Math.random()*0.002;S.bq.push([t,on]);}}
+choices('q4Steps',['0 · Power + outputs','1 · Pin 14 CLK','2 · Pin 15 RST','3 · Pin 13 INH','4 · Pin 12 CO','5 · Count to N'],0,i=>{S.step=i;reset();show();if(S.paused)pause(false);});
+choices('q4Cap',['button alone','button + 1 µF'],0,i=>{S.cap=!!i;S.presses=S.moves=0;});
+const FS=[1,2,5];choices('q4F',FS.map(f=>f+' Hz'),1,i=>{S.f=FS[i];});
+choices('q4N',['2','3','4','5','6','7','8','9','10'],8,i=>{S.N=i+2;S.cnt=0;S.spikes=0;});
+hold('q4Clk',on=>{if(on===S.btn)return;S.btn=on;if(on)S.presses++;bounce(on);});
+hold('q4Rst',on=>{S.rst=on;});hold('q4Inh',on=>{S.inh=on;});
+$('q4Pow').onclick=()=>{S.off=0.4;};
+function pause(on){S.paused=on;$('q4Pause').textContent=on?'▶ Resume':'⏸ Pause';}
+$('q4Pause').onclick=()=>pause(!S.paused);
+const SPD=[[1,'1×'],[0.5,'½×'],[0.25,'¼×'],[0.1,'⅒×']];
+choices('q4Spd',SPD.map(x=>x[1]),0,i=>{S.spd=SPD[i][0];});
+
+// one simulation step of h seconds: returns every voltage and current of interest
+function sim(h){const st=S.step;
+  let vdd=VCC;if(S.off>0){S.off-=h;vdd=0;if(S.off<=0)S.cnt=Math.floor(Math.random()*10);}   // power back: the count starts anywhere
+  while(S.bq.length&&S.bq[0][0]<=S.t){S.contact=S.bq.shift()[1];}
+  // pin 14: grounded / button (+ optional 1 µF) / the 555 square wave
+  if(st===0)S.v14=0;
+  else if(st<=2){const cap=st===2||S.cap;if(S.contact)S.v14=vdd;else S.v14=cap?S.v14*Math.exp(-h/0.01):0;}
+  else S.v14=vdd&&((S.t*S.f)%1)>=0.5?vdd:0;
+  const v13=st===3&&S.inh?vdd:0;let v15=st===2&&S.rst?vdd:0,spike=false;
+  let rise=false;if(!S.clkHi&&S.v14>HI){S.clkHi=true;rise=true;}else if(S.clkHi&&S.v14<LO)S.clkHi=false;
+  if(vdd){if(v15>4.5)S.cnt=0;
+    else if(rise&&v13<4.5){S.cnt=(S.cnt+1)%10;S.moves++;
+      if(st===5&&S.N<10&&S.cnt===S.N){spike=true;S.spikes++;v15=vdd;S.cnt=0;}}}   // QN high → RST high → back to 0 at once
+  const iq=vdd?(vdd-2)/(ROUT+470)*1000:0,vq=vdd?vdd-iq/1000*ROUT:0;
+  const coH=vdd&&S.cnt<5,ico=st===4&&coH?(vdd-2)/(ROUT+1000)*1000:0,vco=coH?vdd-ico/1000*ROUT:0;
+  return {t:S.t,vdd,v14:S.v14,v13,v15,spike,cnt:S.cnt,vq,iq,vco,ico,lit:vdd?S.cnt:-1};}
+
+// ----- drawing helpers
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),C0=hx(PAL.slate),C1=hx(PAL.bad);
+const vcol=v=>{const k=Math.max(0,Math.min(1,v/VCC));return 'rgb('+C0.map((a,i)=>Math.round(a+(C1[i]-a)*k)).join(',')+')';};
+const plus=(x,y)=>{W(ctx,[[x-9,y],[x+9,y]],PAL.redSoft,3);txt(ctx,'+9 V',x,y-6,PAL.redSoft,11);};
+const plusR=(x,y)=>txt(ctx,'+9 V',x,y+4,PAL.redSoft,11,'left');
+const fmt=(v,u)=>u==='#'?'Q'+Math.round(v):u==='mA'?(+v.toFixed(1))+' mA':(+v.toFixed(1))+' V';
+const nd=(x,y)=>{ctx.fillStyle=PAL.ink2;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();};
+const FOCUS={0:[16,8,3,2,4,7,10,1,5,6,9,11],1:[14],2:[15],3:[13],4:[12],5:[15]};
+// the pins where they really are on the chip (seen from above, notch at the top): 1-8 down the left, 16-9 down the right
+const PY={},NM={1:'Q5',2:'Q1',3:'Q0',4:'Q2',5:'Q6',6:'Q7',7:'Q3',8:'VSS',9:'Q8',10:'Q4',11:'Q9',12:'CO',13:'INH',14:'CLK',15:'RST',16:'VDD'};
+for(let i=0;i<8;i++){PY[i+1]=60+i*40;PY[16-i]=60+i*40;}
+const SC=0.75;
+function pt(k,ax,ay,bx,by,o={}){const mx=(ax+bx)/2,my=(ay+by)/2,{label,left,lc,...r}=o;
+  ctx.save();ctx.translate(mx,my);ctx.scale(SC,SC);part(ctx,k,(ax-mx)/SC,(ay-my)/SC,(bx-mx)/SC,(by-my)/SC,r);ctx.restore();
+  if(label){if(Math.abs(bx-ax)>Math.abs(by-ay))txt(ctx,label,mx,my-14,lc||PAL.ink,10);else txt(ctx,label,mx+(left?-14:14),my+4,lc||PAL.ink,10,left?'right':'left');}}
+const gnd=(x,y)=>{ctx.save();ctx.translate(x,y);ctx.scale(SC,SC);gndSym(ctx,0,0);ctx.restore();};
+const tied=(p)=>{const y=PY[p];W(ctx,[[320,y],[332,y],[332,y+8]],vcol(0));gnd(332,y+8);};
+
+function drawSchem(s){const st=S.step,f=st===5&&S.N<10?[15,QPIN[S.N]]:FOCUS[st],fc=p=>f.includes(p)&&st>0?PAL.yellow:PAL.muted;
+  // the chip: body, notch, pin-1 dot, 16 legs
+  ctx.fillStyle=PAL.chip;ctx.fillRect(180,40,120,320);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1.5;ctx.strokeRect(180,40,120,320);
+  ctx.fillStyle=BG;ctx.beginPath();ctx.arc(240,40,10,0,Math.PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=PAL.muted;ctx.beginPath();ctx.arc(191,54,3,0,7);ctx.fill();
+  txt(ctx,'CD4017',240,124,PAL.ink,13);
+  txt(ctx,'count',240,166,PAL.muted,10);txt(ctx,s.vdd?''+s.cnt:'–',240,192,s.vdd?PAL.good:PAL.muted2,22);
+  const state=!s.vdd?'no power':s.v15>4.5?'RESET':s.v13>4.5?'FROZEN':'';if(state)txt(ctx,state,240,244,PAL.amber,11);
+  if(st===4)txt(ctx,'carry '+(s.vco>4.5?'HIGH':'low'),240,322,s.vco>4.5?PAL.good:PAL.muted2,10);
+  for(let p=1;p<=16;p++){const y=PY[p],L=p<=8,on=f.includes(p)&&st>0;
+    W(ctx,L?[[160,y],[180,y]]:[[300,y],[320,y]],on?PAL.yellow:WIRE,on?4:3);
+    txt(ctx,L?p+' '+NM[p]:NM[p]+' '+p,L?185:295,y+4,fc(p),10,L?'left':'right');}
+  // pins 16 and 8: the supply, with the 100 nF beside pin 16
+  W(ctx,[[320,60],[340,60],[340,44]],vcol(s.vdd));plus(340,44);
+  W(ctx,[[340,60],[440,60]],vcol(s.vdd));nd(340,60);pt('cap',440,60,440,84,{col:vcol(s.vdd)});txt(ctx,'100 nF',452,76,PAL.ink,10,'left');gnd(440,86);
+  W(ctx,[[160,340],[140,340],[140,350]],vcol(0));gnd(140,350);
+  // the 10 outputs: an LED each, cathodes on one 470 Ω per side
+  const outV=n=>s.lit===n?s.vq:0;
+  for(let n=0;n<10;n++){const p=QPIN[n],y=PY[p],v=outV(n),g=s.lit===n?1:0,unused=st===5&&n>=S.N;
+    if(p<=8){W(ctx,[[160,y],[150,y]],vcol(v));pt('led',150,y,108,y,{glow:g,col:vcol(v)});W(ctx,[[108,y],[90,y]],vcol(0));nd(90,y);txt(ctx,'Q'+n,129,y-11,unused?PAL.slateDark:g?PAL.yellow:PAL.muted2,9);}
+    else{W(ctx,[[320,y],[330,y]],vcol(v));pt('led',330,y,372,y,{glow:g,col:vcol(v)});W(ctx,[[372,y],[390,y]],vcol(0));nd(390,y);txt(ctx,'Q'+n,351,y-11,unused?PAL.slateDark:g?PAL.yellow:PAL.muted2,9);}}
+  W(ctx,[[90,60],[90,300]],vcol(0));pt('res',90,300,90,362,{label:'470 Ω',left:true,col:vcol(0)});gnd(90,364);
+  W(ctx,[[390,260],[390,340]],vcol(0));pt('res',390,340,390,398,{label:'470 Ω',col:vcol(0)});gnd(390,400);
+  // pin 15 (RST)
+  if(st===2){W(ctx,[[320,100],[350,100]],vcol(s.v15));nd(350,100);
+    pt('switch',350,100,350,60,{closed:S.rst,label:'RESET',lc:S.rst?PAL.yellow:PAL.ink});nd(350,60);
+    pt('res',350,100,405,100,{col:vcol(s.v15)});txt(ctx,'10 kΩ',378,118,PAL.ink,10);W(ctx,[[405,100],[415,100],[415,108]],vcol(0));gnd(415,108);}
+  else if(st===5&&S.N<10){const p=QPIN[S.N];W(ctx,[[320,100],[338,100]],vcol(s.v15));
+    txt(ctx,'wired to Q'+S.N+' (pin '+p+')',342,104,PAL.yellow,11,'left');
+    if(p<=8)txt(ctx,'wired to RST (pin 15)',158,PY[p]+15,PAL.yellow,10,'right');else txt(ctx,'wired to RST (pin 15)',400,PY[p]+4,PAL.yellow,10,'left');}
+  else tied(15);
+  // pin 14 (CLK)
+  if(st===0)tied(14);
+  else if(st<=2){const cap=st===2||S.cap;W(ctx,[[320,140],[395,140]],vcol(s.v14));nd(360,140);
+    pt('res',360,140,360,175,{label:'10 kΩ',left:true,col:vcol(s.v14)});gnd(360,177);
+    if(cap){nd(395,140);pt('cap',395,140,395,172,{col:vcol(s.v14)});txt(ctx,'1 µF',404,166,PAL.ink,10,'left');gnd(395,174);}
+    pt('switch',395,140,455,140,{closed:S.contact,col:vcol(s.v14)});txt(ctx,'STEP',425,124,S.btn?PAL.yellow:PAL.ink,10);plusR(459,140);}
+  else{W(ctx,[[320,140],[400,140]],vcol(s.v14));ctx.fillStyle=PAL.raised;ctx.fillRect(400,126,86,28);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1;ctx.strokeRect(400,126,86,28);
+    txt(ctx,'555 blinker',443,138,PAL.ink,10);txt(ctx,'pin 3 · '+S.f+' Hz',443,150,PAL.muted,9);}
+  // pin 13 (INH)
+  if(st===3){W(ctx,[[320,180],[360,180]],vcol(s.v13));nd(360,180);
+    pt('res',360,180,360,212,{label:'10 kΩ',left:true,col:vcol(s.v13)});gnd(360,214);
+    pt('switch',360,180,430,180,{closed:S.inh,col:vcol(s.v13)});txt(ctx,'FREEZE',395,200,S.inh?PAL.yellow:PAL.ink,10);plusR(434,180);}
+  else tied(13);
+  // pin 12 (CO)
+  if(st===4){W(ctx,[[320,220],[325,220]],vcol(s.vco));pt('res',325,220,375,220,{label:'1 kΩ',col:vcol(s.vco)});
+    pt('led',375,220,425,220,{glow:s.vco>4.5?1:0,col:vcol(s.vco),rgb:'34,197,94'});W(ctx,[[425,220],[445,220],[445,230]],vcol(0));gnd(445,230);txt(ctx,'CO LED',400,244,PAL.ink,10);}
+  else if(st!==3)txt(ctx,'not connected',326,224,PAL.muted2,9,'left');
+  // live voltages on the legs
+  const vv={8:0,16:s.vdd,12:s.vco,13:s.v13,14:s.v14,15:s.v15};QPIN.forEach((p,n)=>vv[p]=outV(n));
+  for(let p=1;p<=16;p++){const L=p<=8;txt(ctx,fmt(vv[p],'V'),L?170:310,PY[p]-6,f.includes(p)&&st>0?PAL.yellow:PAL.muted2,8);}}
+
+function status(s){const st=S.step,y1=436,y2=456;let a='',b='',col=PAL.ink;
+  if(!s.vdd){a='Power off: all outputs at 0 V, everything dark.';b='When power comes back, the count starts at a random number.';col=PAL.muted;}
+  else if(st===0){a='Q'+s.cnt+' lit (pin '+QPIN[s.cnt]+'): '+s.iq.toFixed(1)+' mA through the LED and the 470 Ω';col=PAL.good;
+    b='No clock yet: nothing moves. Press 🔌 a few times: the start is random.';}
+  else if(st===1){const ok=S.presses===S.moves;a='You pressed '+S.presses+' time'+(S.presses===1?'':'s')+' → the counter moved '+S.moves+' step'+(S.moves===1?'':'s');col=ok?PAL.good:PAL.bad;
+    b=S.cap?'With the 1 µF the bounces are smoothed out: one press = one step.':'Button alone: the contacts bounce, one press can count 2, 3, 4 steps.';}
+  else if(st===2){a=s.v15>4.5?'RESET held: back to Q0, the STEP button is ignored':'Q'+s.cnt+' lit';col=s.v15>4.5?PAL.amber:PAL.good;b='STEP moves on by one, RESET jumps straight back to Q0.';}
+  else if(st===3){a=s.v13>4.5?'FROZEN: the clock still ticks, the count does not move':'Counting: one step per rising edge of the clock';col=s.v13>4.5?PAL.amber:PAL.good;
+    b='Release FREEZE: it carries on from Q'+s.cnt+', not from Q0.';}
+  else if(st===4){a='CO '+(s.vco>4.5?'high (count 0–4)':'low (count 5–9)')+': '+(S.f/10)+' Hz, 10 times slower than the '+S.f+' Hz clock';col=PAL.yellow;
+    b='Its rising edge (9 → 0) can clock a second 4017: units then tens.';}
+  else{col=PAL.yellow;if(S.N<10){a='Counts Q0 … Q'+(S.N-1)+': Q'+S.N+' is wired to RESET ('+S.spikes+' resets so far)';b='Q'+S.N+' is high for about 0.0000002 s each time: its LED never lights.';}
+    else{a='Counts Q0 … Q9: pin 15 is tied to ground';b='Pick 2 to 9 to wire that output to pin 15.';}}
+  txt(ctx,a,10,y1,col,13,'left');txt(ctx,b,10,y2,PAL.muted,12,'left');}
+
+function chart(lanes){const x0=500,x1=792,top=10,bot=440,n=lanes.length,gap=10,lh=(bot-top-gap*(n-1))/n,X=t=>x1-(S.t-t)/SPAN*(x1-x0),s=S.cur;
+  lanes.forEach((L,i)=>{const y0=top+i*(lh+gap),yt=y0+18,yb=y0+lh-4,Y=v=>yb-(Math.max(L.lo,Math.min(L.hi,v))-L.lo)/(L.hi-L.lo)*(yb-yt);
+    ctx.fillStyle=PAL.panel;ctx.fillRect(x0,y0,x1-x0,lh);
+    txt(ctx,L.lab+(s?': '+fmt(L.get(s),L.u):''),x0+5,y0+13,L.col,11,'left');
+    [L.lo,L.hi].forEach(v=>txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.muted2,9,'right'));
+    ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle=PAL.amber;
+    (L.refs||[]).forEach(([v,lab])=>{ctx.beginPath();ctx.moveTo(x0,Y(v));ctx.lineTo(x1,Y(v));ctx.stroke();txt(ctx,lab,x1-4,Y(v)-3,PAL.amber,9,'right');txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.amber,9,'right');});
+    ctx.setLineDash([]);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,lh);ctx.clip();ctx.strokeStyle=L.col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+    S.hist.forEach((h,k)=>{const xx=X(h.t),yy=Y(L.get(h));k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();ctx.restore();});
+  txt(ctx,'← '+SPAN+' s ago',x0,bot+14,PAL.muted2,9,'left');txt(ctx,'now',x1,bot+14,PAL.muted2,9,'right');}
+
+const V=(lab,col,get,refs)=>({lab,col,get,lo:0,hi:VCC,u:'V',refs});
+function lanes(){const st=S.step,cnt={lab:'count (lit output)',col:PAL.good,get:h=>h.cnt,lo:0,hi:9,u:'#'};
+  const clk=V('pin 14 (CLK)',PAL.cyan,h=>h.v14,st<=2?[[HI,'counts when rising above'],[LO,'re-armed below']]:null);
+  if(st===0)return [V('pin 16 (VDD)',PAL.redSoft,h=>h.vdd),V('the lit output',PAL.orange,h=>h.vq),{lab:'current through the 470 Ω',col:PAL.pink,get:h=>h.iq,lo:0,hi:10,u:'mA'},cnt];
+  if(st===1)return [clk,cnt];
+  if(st===2)return [clk,V('pin 15 (RST)',PAL.orange,h=>h.v15,[[4.5,'reset above']]),cnt];
+  if(st===3)return [clk,V('pin 13 (INH)',PAL.violet,h=>h.v13,[[4.5,'frozen above']]),cnt];
+  if(st===4)return [clk,cnt,V('pin 12 (CO)',PAL.yellow,h=>h.vco)];
+  return [clk,cnt,V('pin 15 (RST) = Q'+(S.N<10?S.N:'–'),PAL.orange,h=>h.v15)];}
+
+loop(dt=>{if(!vis(c))return;
+  if(!S.paused){S.acc+=dt*S.spd;while(S.acc>=H){S.acc-=H;S.t+=H;S.cur=sim(H);if(S.cur.spike)S.pk=S.t+0.06;
+    if(Math.round(S.t/H)%5===0)S.hist.push({...S.cur,v15:S.t<S.pk?VCC:S.cur.v15});}}   // the reset spike lasts ~0.2 µs: drawn 60 ms wide so it shows on the chart
+  while(S.hist.length&&S.hist[0].t<S.t-SPAN)S.hist.shift();
+  if(!S.cur)S.cur=sim(0);
+  ctx.clearRect(0,0,c.width,c.height);drawSchem(S.cur);status(S.cur);chart(lanes());
+  if(S.paused)txt(ctx,'⏸ PAUSED: read the values, then Resume',10,22,PAL.amber,12,'left');
+  else if(S.spd<1)txt(ctx,'🐢 slow motion: '+SPD.find(x=>x[0]===S.spd)[1]+' speed (the chart shows real circuit time)',10,22,PAL.amber,12,'left');});
+})();
+
 // ===== 4056: data (pinout, inside, minimal circuit, hero art) + its demo =====
 CHIP('4056',{
 pinout:{pkg:'dip',title:'TP4056 (SOP-8, on the module)',pins:[
@@ -877,6 +1039,194 @@ document.getElementById('d11up').addEventListener('click',()=>{D11.v=(D11.v+1)%1
 draw4511();
 })();
 
+// ===== 4511 pin by pin: seven small circuits (one per step), simulated, with a live schematic and a chart =====
+(function(){
+const c=$('c4511s');if(!c)return;const ctx=c.getContext('2d');
+const VCC=9,H=0.0002,SPAN=6,FSPAN=0.04,FP=200,VDROP=0.9,VF=1.9,RSEG=1;   // output ≈ VDD − 0.9 V; red segment ≈ 1.9 V; 1 kΩ per segment (V ÷ kΩ = mA)
+const INP=[7,1,2,6],INAME=['A','B','C','D'],SEGP={a:13,b:12,c:11,d:10,e:9,f:15,g:14};   // input bit i is on pin INP[i]; segment k on pin SEGP[k]
+const S={step:0,t:0,acc:0,k:0,hist:[],fine:[],cur:null,off:0,val:0,latch:0,pd:true,vf:0,lt:false,bi:false,le:false,pwm:false,duty:0.3,f:2,cnt:0,clkHi:false,iav:0,br:{},paused:false,spd:1};
+function syncBtns(){INAME.forEach((n,i)=>$('b11'+n).classList.toggle('active',!!(S.val>>i&1)));}
+function reset(){S.hist=[];S.fine=[];S.cur=null;S.off=0;S.lt=S.bi=S.le=false;S.cnt=0;S.clkHi=false;S.vf=0;if(S.step<=1)S.val=0;else if(S.step>=3&&S.val>9)S.val=5;S.latch=S.val;syncBtns();}
+function show(){document.querySelectorAll('#s4511b [data-steps]').forEach(el=>{if(el.dataset.disp===undefined)el.dataset.disp=el.style.display;
+    const ok=el.dataset.steps.split(' ').includes(''+S.step)&&(el.dataset.pwm===undefined||+el.dataset.pwm===(S.pwm?1:0));
+    el.style.display=ok?el.dataset.disp:'none';});
+  document.querySelectorAll('#s4511b .q11step').forEach(el=>{el.style.display=+el.dataset.step===S.step?'':'none';});}
+choices('b11Steps',['0 · Power + outputs','1 · Pin 7 A','2 · Pins 1 2 6: B C D','3 · Pin 3 LT','4 · Pin 4 BI','5 · Pin 5 LE','6 · With a counter'],0,i=>{S.step=i;reset();show();if(S.paused)pause(false);});
+choices('b11Pd',['with 10 kΩ pull-down','no pull-down'],0,i=>{S.pd=!i;});
+choices('b11Bm',['button','555 PWM'],0,i=>{S.pwm=!!i;S.bi=false;S.fine=[];show();});
+const FS=[1,2,5];choices('b11F',FS.map(f=>f+' Hz'),1,i=>{S.f=FS[i];});
+INAME.forEach((n,i)=>{$('b11'+n).onclick=()=>{S.val^=1<<i;syncBtns();};});
+$('b11Up').onclick=()=>{S.val=(S.val+1)%16;syncBtns();};
+hold('b11Lt',on=>{S.lt=on;});hold('b11Bi',on=>{S.bi=on;});hold('b11Le',on=>{S.le=on;});
+$('b11Pow').onclick=()=>{S.off=0.4;};
+function pause(on){S.paused=on;$('b11Pause').textContent=on?'▶ Resume':'⏸ Pause';}
+$('b11Pause').onclick=()=>pause(!S.paused);
+const SPD=[[1,'1×'],[0.5,'½×'],[0.25,'¼×'],[0.1,'⅒×']];
+choices('b11Spd',SPD.map(x=>x[1]),0,i=>{S.spd=SPD[i][0];});
+const gauss=()=>Math.sqrt(-2*Math.log(Math.random()+1e-12))*Math.cos(6.2832*Math.random());
+
+// one simulation step of h seconds: returns every voltage and current of interest
+function sim(h){const st=S.step;
+  let vdd=VCC;if(S.off>0){S.off-=h;vdd=0;if(S.off<=0&&st===5&&S.le)S.latch=Math.floor(Math.random()*16);}   // power back with LE high: the memory starts anywhere
+  // the 4 inputs (A B C D on pins 7 1 2 6)
+  const vin=[0,0,0,0];let vclk=0,float=false;
+  if(st===1){const closed=S.val&1;
+    if(closed){vin[0]=vdd;S.vf=vdd;}
+    else if(S.pd){vin[0]=0;S.vf=0;}
+    else{float=true;S.vf+=-(S.vf-4.5)/1.0*h+2.0*Math.sqrt(h)*gauss();S.vf=Math.max(0,Math.min(VCC,S.vf));   // a floating input wanders, plus the 50 Hz hum picked up from the mains
+      vin[0]=vdd?Math.max(0,Math.min(vdd,S.vf+0.7*Math.sin(6.2832*50*S.t))):0;}}
+  else if(st>=2&&st<=5){for(let i=0;i<4;i++)vin[i]=S.val>>i&1?vdd:0;}
+  else if(st===6){vclk=vdd&&((S.t*S.f)%1)<0.5?vdd:0;
+    if(!S.clkHi&&vclk>4.5){S.clkHi=true;S.cnt=(S.cnt+1)%10;}else if(S.clkHi&&vclk<4.5)S.clkHi=false;
+    if(!vdd)S.cnt=0;for(let i=0;i<4;i++)vin[i]=S.cnt>>i&1?vdd:0;}
+  let num=0;vin.forEach((v,i)=>{if(vdd&&v>vdd/2)num+=1<<i;});
+  const v3=st===3&&S.lt?0:vdd,v4=st!==4?vdd:S.pwm?(((S.t*FP)%1)<S.duty?vdd:0):S.bi?0:vdd,v5=st===5&&S.le?vdd:0;
+  if(vdd&&v5<vdd/2)S.latch=num;                               // LE low: the memory follows the inputs
+  const segs=!vdd?'':v3<vdd/2?'abcdefg':v4<vdd/2?'':S.latch<=9?DIGITS[S.latch]:'';
+  const vo={};let itot=0;for(const k of 'abcdefg'){const on=segs.includes(k);vo[k]=on?vdd-VDROP:0;if(on)itot+=(vdd-VDROP-VF)/RSEG;
+    S.br[k]=(S.br[k]||0)+((on?1:0)-(S.br[k]||0))*Math.min(1,h/0.02);}   // what the eye sees: an average over ~20 ms
+  S.iav+=(itot-S.iav)*Math.min(1,h/0.05);
+  return {t:S.t,vdd,vin,vclk,float,num,v3,v4,v5,latch:S.latch,segs,vo,itot,iav:S.iav,nlit:segs.length,cnt:S.cnt};}
+
+// ----- drawing helpers
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),C0=hx(PAL.slate),C1=hx(PAL.bad);
+const vcol=v=>{const k=Math.max(0,Math.min(1,v/VCC));return 'rgb('+C0.map((a,i)=>Math.round(a+(C1[i]-a)*k)).join(',')+')';};
+const plus=(x,y)=>{W(ctx,[[x-9,y],[x+9,y]],PAL.redSoft,3);txt(ctx,'+9 V',x,y-6,PAL.redSoft,11);};
+const fmt=(v,u)=>u==='#'?''+Math.round(v):u==='mA'?(+v.toFixed(1))+' mA':(+v.toFixed(1))+' V';
+const nd=(x,y)=>{ctx.fillStyle=PAL.ink2;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();};
+const FOCUS={0:[16,8,9,10,11,12,13,14,15],1:[7],2:[7,1,2,6],3:[3],4:[4],5:[5],6:[7,1,2,6]};
+// the pins where they really are on the chip (seen from above, notch at the top): 1-8 down the left, 16-9 down the right
+const PY={},NM={1:'B',2:'C',3:'LT',4:'BI',5:'LE',6:'D',7:'A',8:'VSS',9:'e',10:'d',11:'c',12:'b',13:'a',14:'g',15:'f',16:'VDD'};
+for(let i=0;i<8;i++){PY[i+1]=60+i*40;PY[16-i]=60+i*40;}
+const SC=0.75;
+function pt(k,ax,ay,bx,by,o={}){const mx=(ax+bx)/2,my=(ay+by)/2,{label,left,lc,...r}=o;
+  ctx.save();ctx.translate(mx,my);ctx.scale(SC,SC);part(ctx,k,(ax-mx)/SC,(ay-my)/SC,(bx-mx)/SC,(by-my)/SC,r);ctx.restore();
+  if(label){if(Math.abs(bx-ax)>Math.abs(by-ay))txt(ctx,label,mx,my-14,lc||PAL.ink,10);else txt(ctx,label,mx+(left?-14:14),my+4,lc||PAL.ink,10,left?'right':'left');}}
+const gnd=(x,y)=>{ctx.save();ctx.translate(x,y);ctx.scale(SC,SC);gndSym(ctx,0,0);ctx.restore();};
+// left-side pin hookups: a short wire to +9 V or to ground, a switch to +9 V with a pull-down, a button to ground with a pull-up
+function tieHi(p,v){const y=PY[p];W(ctx,[[160,y],[150,y]],vcol(v));txt(ctx,'+9 V',147,y+4,PAL.redSoft,10,'right');}
+function tieLo(p){const y=PY[p];W(ctx,[[160,y],[148,y],[148,y+6]],vcol(0));gnd(148,y+6);}
+function swHi(p,closed,v,o={}){const y=PY[p];W(ctx,[[160,y],[140,y]],vcol(v));nd(140,y);
+  pt('switch',140,y,90,y,{closed,col:vcol(v)});txt(ctx,'+9 V',86,y+4,PAL.redSoft,10,'right');
+  if(o.pd!==false){W(ctx,[[140,y],[140,y+17]],vcol(v));pt('res',140,y+17,96,y+17,{col:vcol(v)});W(ctx,[[96,y+17],[80,y+17],[80,y+21]],vcol(0));gnd(80,y+21);}
+  if(o.name)txt(ctx,o.name,6,y+4,o.nc||PAL.ink,10,'left');
+  if(o.label){txt(ctx,o.label,115,y-14,o.lc||PAL.ink,10);txt(ctx,'10 kΩ',66,y+29,PAL.ink,10,'right');}}
+function btnLo(p,pressed,v,label){const y=PY[p];W(ctx,[[160,y],[140,y]],vcol(v));nd(140,y);
+  pt('switch',140,y,100,y,{closed:pressed,col:vcol(v)});W(ctx,[[100,y],[50,y],[50,y+4]],vcol(0));gnd(50,y+4);
+  W(ctx,[[140,y],[140,y+17]],vcol(v));pt('res',140,y+17,96,y+17,{col:vcol(VCC)});W(ctx,[[96,y+17],[90,y+17]],vcol(VCC));
+  txt(ctx,'+9 V',88,y+21,PAL.redSoft,10,'right');txt(ctx,'10 kΩ',112,y+33,PAL.ink,10,'right');txt(ctx,label,120,y-14,pressed?PAL.yellow:PAL.ink,10);}
+
+function drawSchem(s){const st=S.step,f=FOCUS[st],foc=p=>f.includes(p)&&st>0,fc=p=>foc(p)?PAL.yellow:PAL.muted;
+  // the chip: body, notch, pin-1 dot, 16 legs
+  ctx.fillStyle=PAL.chip;ctx.fillRect(180,40,120,320);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1.5;ctx.strokeRect(180,40,120,320);
+  ctx.fillStyle=BG;ctx.beginPath();ctx.arc(240,40,10,0,Math.PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=PAL.muted;ctx.beginPath();ctx.arc(191,54,3,0,7);ctx.fill();
+  txt(ctx,'CD4511',240,124,PAL.ink,13);
+  const bits=[3,2,1,0].map(i=>s.vdd&&s.vin[i]>s.vdd/2?'1':'0').join('');
+  txt(ctx,'D C B A',240,160,PAL.muted,10);txt(ctx,s.vdd?bits:'––––',240,178,PAL.ink,13);txt(ctx,s.vdd?'= '+s.num:'',240,200,s.num>9?PAL.amber:PAL.good,15);
+  const pwm=st===4&&S.pwm,state=!s.vdd?'no power':s.v3<s.vdd/2?'LAMP TEST':pwm?'on '+Math.round(S.duty*100)+' %':s.v4<s.vdd/2?'BLANK':s.v5>s.vdd/2?'FROZEN':s.latch>9?'not BCD':'';
+  if(state)txt(ctx,state,240,244,PAL.amber,11);
+  if(st===5&&s.vdd)txt(ctx,'memory: '+s.latch,240,264,s.v5>s.vdd/2?PAL.amber:PAL.muted,10);
+  for(let p=1;p<=16;p++){const y=PY[p],L=p<=8,on=foc(p);
+    W(ctx,L?[[160,y],[180,y]]:[[300,y],[320,y]],on?PAL.yellow:WIRE,on?4:3);
+    txt(ctx,L?p+' '+NM[p]:NM[p]+' '+p,L?185:295,y+4,fc(p),10,L?'left':'right');}
+  // pins 16 and 8: the supply, with the 100 nF beside pin 16
+  W(ctx,[[320,60],[340,60],[340,44]],vcol(s.vdd));plus(340,44);
+  W(ctx,[[340,60],[378,60]],vcol(s.vdd));nd(340,60);pt('cap',378,60,410,60,{col:vcol(s.vdd)});txt(ctx,'100 nF',394,42,PAL.ink,10);
+  W(ctx,[[410,60],[424,60],[424,64]],vcol(0));gnd(424,64);
+  W(ctx,[[160,340],[140,340],[140,350]],vcol(0));gnd(140,350);
+  // the 7 outputs: one 1 kΩ each, to the display (common cathode, COM to ground)
+  ctx.fillStyle=PAL.chipDark;ctx.fillRect(396,84,74,272);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1.5;ctx.strokeRect(396,84,74,272);
+  txt(ctx,'SC39-11',433,112,PAL.muted,9);txt(ctx,'display',433,124,PAL.muted,9);
+  for(const k in SEGP){const p=SEGP[k],y=PY[p],v=s.vo[k],on=v>0;
+    W(ctx,[[320,y],[330,y]],vcol(v));pt('res',330,y,384,y,{label:'1 kΩ',col:vcol(v)});W(ctx,[[384,y],[396,y]],vcol(on?VF:0));
+    txt(ctx,k,401,y+4,on?PAL.redSoft:PAL.muted2,10,'left');}
+  const lit='abcdefg'.split('').filter(k=>S.br[k]>0.1),a=lit.length?lit.reduce((m,k)=>m+S.br[k],0)/lit.length:0;
+  drawDigit(ctx,418,182,0.75,lit.join(''),{pad:6,glow:12*a,col:'rgba(239,68,68,'+Math.max(0.15,Math.sqrt(a)).toFixed(2)+')'});
+  txt(ctx,'COM',433,350,PAL.muted,9);W(ctx,[[433,356],[433,366]],vcol(0));gnd(433,366);
+  // pins 3, 4, 5 (LT, BI, LE)
+  if(st===3)btnLo(3,S.lt,s.v3,'LAMP TEST');else tieHi(3,s.v3);
+  if(pwm){W(ctx,[[160,180],[110,180]],vcol(s.v4));ctx.fillStyle=PAL.raised;ctx.fillRect(24,166,86,28);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1;ctx.strokeRect(24,166,86,28);
+    txt(ctx,'555 PWM',67,178,PAL.ink,10);txt(ctx,FP+' Hz · '+Math.round(S.duty*100)+' %',67,190,PAL.muted,9);}
+  else if(st===4)btnLo(4,S.bi,s.v4,'BLANK');else tieHi(4,s.v4);
+  if(st===5)swHi(5,S.le,s.v5,{label:'HOLD',lc:S.le?PAL.yellow:PAL.ink});else tieLo(5);
+  // the 4 inputs
+  if(st===1){swHi(7,!!(S.val&1),s.vin[0],{pd:S.pd,name:'A (1)',nc:S.val&1?PAL.yellow:PAL.ink});[1,2,6].forEach(tieLo);
+    if(!S.pd&&!(S.val&1))txt(ctx,'floating!',120,PY[7]+24,PAL.bad,11);
+    txt(ctx,S.pd?'switch to +9 V, 10 kΩ pull-down to ground':'switch to +9 V, nothing else',10,400,PAL.muted2,10,'left');}
+  else if(st===2){INP.forEach((p,i)=>swHi(p,!!(S.val>>i&1),s.vin[i],{name:INAME[i]+' ('+(1<<i)+')',nc:S.val>>i&1?PAL.yellow:PAL.ink}));
+    txt(ctx,'each input: switch to +9 V, 10 kΩ pull-down to ground',10,400,PAL.muted2,10,'left');}
+  else if(st>=3&&st<=5){INP.forEach((p,i)=>{if(s.vin[i]>0)tieHi(p,s.vin[i]);else tieLo(p);txt(ctx,'switch '+INAME[i],112,PY[p]+4,PAL.muted2,9,'right');});}
+  else if(st===6){ctx.fillStyle=PAL.raised;ctx.fillRect(14,40,82,276);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1;ctx.strokeRect(14,40,82,276);
+    txt(ctx,'CD4518',55,140,PAL.ink,11);txt(ctx,'BCD counter',55,154,PAL.muted,9);txt(ctx,'count',55,186,PAL.muted,9);txt(ctx,s.vdd?''+s.cnt:'–',55,208,PAL.good,18);
+    txt(ctx,'CLK ← 555',55,240,s.vclk>4.5?PAL.yellow:PAL.muted,9);txt(ctx,S.f+' Hz',55,252,PAL.muted,9);
+    INP.forEach((p,i)=>{const y=PY[p];W(ctx,[[96,y],[160,y]],vcol(s.vin[i]));txt(ctx,'Q'+(i+1),92,y+4,s.vin[i]>4.5?PAL.yellow:PAL.muted,10,'right');});}
+  else INP.forEach(tieLo);
+  // live voltages on the legs
+  const vv={8:0,16:s.vdd,3:s.v3,4:s.v4,5:s.v5};INP.forEach((p,i)=>vv[p]=s.vin[i]);for(const k in SEGP)vv[SEGP[k]]=s.vo[k];
+  for(let p=1;p<=16;p++){const L=p<=8;txt(ctx,fmt(vv[p],'V'),L?170:310,PY[p]-6,foc(p)?PAL.yellow:PAL.muted2,8);}}
+
+function status(s){const st=S.step,y1=436,y2=456;let a='',b='',col=PAL.ink;
+  const hi=i=>s.vin[i]>s.vdd/2,bits=[3,2,1,0].map(i=>hi(i)?'1':'0').join(''),terms=[3,2,1,0].filter(hi).map(i=>1<<i).join(' + ')||'0';
+  if(!s.vdd){a='Power off: every output at 0 V, the display is dark.';col=PAL.muted;
+    b=st===5&&S.le?'Back on with LE high: the memory wakes up with a random number.':'Back on: the 4511 reads the inputs again at once.';}
+  else if(st===0){a='Inputs 0000 = 0 → a b c d e f lit: '+s.itot.toFixed(1)+' mA in total';col=PAL.good;
+    b='Each lit output ≈ '+(s.vdd-VDROP).toFixed(1)+' V; each segment gets '+(s.vdd-VDROP-VF).toFixed(1)+' mA through its own 1 kΩ.';}
+  else if(st===1){if(s.float){a='Pin 7 floating at '+s.vin[0].toFixed(1)+' V → reads '+(s.num&1)+': the display flips by itself';col=PAL.bad;b='Put the 10 kΩ pull-down back: it holds pin 7 firmly at 0 V.';}
+    else{a='Pin 7 at '+s.vin[0].toFixed(1)+' V → A = '+s.num+' → the display shows "'+s.num+'"';col=PAL.good;
+      b=S.val&1?(S.pd?'Switch closed: 0.9 mA flows through the 10 kΩ (9 V ÷ 10 kΩ).':'Switch closed: pin 7 at 9 V. Now open it…'):'Switch open: the 10 kΩ pull-down holds pin 7 at 0 V.';}}
+  else if(st===2){a='D C B A = '+bits+' → '+terms+(terms.includes('+')?' = '+s.num:'')+(s.num>9?' → not BCD: blank':'');col=s.num>9?PAL.amber:PAL.good;
+    b='Each high input adds its weight: A = 1, B = 2, C = 4, D = 8.';}
+  else if(st===3){if(s.v3<4.5){a='LAMP TEST: pin 3 low → all 7 segments on, '+s.itot.toFixed(0)+' mA';col=PAL.amber;}else{a='Pin 3 high (pulled up): normal display'+(s.num>9?' (blank: '+s.num+' is not BCD)':' of '+s.num);col=PAL.good;}
+    b='Active low: the button pulls pin 3 to 0 V; the 10 kΩ lets it rest at 9 V.';}
+  else if(st===4){if(S.pwm){a='BI high '+Math.round(S.duty*100)+' % of the time → average '+s.iav.toFixed(1)+' mA';col=PAL.yellow;b=FP+' times per second is too fast for the eye: it sees the average brightness.';}
+    else{if(s.v4<4.5){a='BLANK: pin 4 low → all segments off, 0 mA';col=PAL.amber;}else{a='Pin 4 high (pulled up): showing '+(s.num>9?'nothing ('+s.num+' is not BCD)':s.num);col=PAL.good;}
+      b='While blanked, the 4511 still knows the number: release and it comes back.';}}
+  else if(st===5){if(s.v5>4.5){a='HOLD: LE high → frozen on '+s.latch+' (the inputs say '+s.num+')';col=PAL.amber;b='Change the switches: nothing moves until you release HOLD.';}
+    else{a='LE low: the display follows the inputs ('+s.num+')';col=PAL.good;b='Hold HOLD, then change the switches.';}}
+  else{a='Count '+s.cnt+' = '+bits+' on Q4 Q3 Q2 Q1 → the display shows "'+s.cnt+'"';col=PAL.good;b='One step per rising edge of the 555 clock; after 9 the 4518 goes back to 0.';}
+  txt(ctx,a,10,y1,col,13,'left');txt(ctx,b,10,y2,PAL.muted,12,'left');}
+
+function chart(lanes){const x0=500,x1=792,top=10,bot=440,n=lanes.length,gap=10,lh=(bot-top-gap*(n-1))/n,s=S.cur;
+  lanes.forEach((L,i)=>{const y0=top+i*(lh+gap),yt=y0+18,yb=y0+lh-4,Y=v=>yb-(Math.max(L.lo,Math.min(L.hi,v))-L.lo)/(L.hi-L.lo)*(yb-yt);
+    const sp=L.fine?FSPAN:SPAN,X=t=>x1-(S.t-t)/sp*(x1-x0),data=L.fine?S.fine:S.hist;
+    ctx.fillStyle=PAL.panel;ctx.fillRect(x0,y0,x1-x0,lh);
+    txt(ctx,L.lab+(s&&!L.fine?': '+fmt(L.get(s),L.u):''),x0+5,y0+13,L.col,11,'left');
+    [L.lo,L.hi].forEach(v=>txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.muted2,9,'right'));
+    ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle=PAL.amber;
+    (L.refs||[]).forEach(([v,lab])=>{ctx.beginPath();ctx.moveTo(x0,Y(v));ctx.lineTo(x1,Y(v));ctx.stroke();txt(ctx,lab,x1-4,Y(v)-3,PAL.amber,9,'right');txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.amber,9,'right');});
+    ctx.setLineDash([]);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,lh);ctx.clip();ctx.strokeStyle=L.col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+    data.forEach((h,k)=>{const xx=X(h.t),yy=Y(L.get(h));k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();ctx.restore();});
+  const fine=lanes.some(L=>L.fine);
+  txt(ctx,'← '+SPAN+' s ago'+(fine?' (zoom lanes: 40 ms)':''),x0,bot+14,PAL.muted2,9,'left');txt(ctx,'now',x1,bot+14,PAL.muted2,9,'right');}
+
+const V=(lab,col,get,refs)=>({lab,col,get,lo:0,hi:VCC,u:'V',refs});
+const N=(lab,col,get,hi,refs)=>({lab,col,get,lo:0,hi,u:'#',refs});
+const MA=(lab,col,get,o={})=>({lab,col,get,lo:0,hi:50,u:'mA',...o});
+const TH=[[4.5,'reads 1 above']];
+function lanes(){const st=S.step,cur=MA('display current (all segments)',PAL.pink,h=>h.itot),lit=N('segments lit',PAL.good,h=>h.nlit,7);
+  if(st===0)return [V('pin 16 (VDD)',PAL.redSoft,h=>h.vdd),V('pin 13 (segment a)',PAL.orange,h=>h.vo.a),cur];
+  if(st===1)return [V('pin 7 (A)',PAL.cyan,h=>h.vin[0],TH),N('number read',PAL.good,h=>h.num,1),V('pin 13 (segment a)',PAL.orange,h=>h.vo.a)];
+  if(st===2)return [V('pin 7 (A = 1)',PAL.cyan,h=>h.vin[0]),V('pin 1 (B = 2)',PAL.sky,h=>h.vin[1]),V('pin 2 (C = 4)',PAL.violet,h=>h.vin[2]),V('pin 6 (D = 8)',PAL.pink,h=>h.vin[3]),
+    N('number D C B A',PAL.good,h=>h.num,15,[[9.5,'10–15: blank']])];
+  if(st===3)return [V('pin 3 (LT)',PAL.violet,h=>h.v3,[[4.5,'lamp test below']]),lit,cur];
+  if(st===4&&S.pwm)return [{...V('pin 4 (BI) · zoom: last 40 ms',PAL.violet,h=>h.v4),fine:true},MA('display current · zoom: last 40 ms',PAL.pink,h=>h.itot,{fine:true}),MA('average display current',PAL.orange,h=>h.iav)];
+  if(st===4)return [V('pin 4 (BI)',PAL.violet,h=>h.v4,[[4.5,'blank below']]),lit,cur];
+  if(st===5)return [V('pin 5 (LE)',PAL.amber,h=>h.v5,[[4.5,'frozen above']]),N('number on the inputs',PAL.cyan,h=>h.num,15),N('number in the memory (shown)',PAL.good,h=>h.latch,15)];
+  return [V('555 clock → 4518 CLK',PAL.cyan,h=>h.vclk),V('Q1 → A (pin 7)',PAL.sky,h=>h.vin[0]),V('Q2 → B (pin 1)',PAL.violet,h=>h.vin[1]),V('Q3 → C (pin 2)',PAL.pink,h=>h.vin[2]),V('Q4 → D (pin 6)',PAL.orange,h=>h.vin[3]),N('count shown',PAL.good,h=>h.num,9)];}
+
+loop(dt=>{if(!vis(c))return;S.duty=+$('b11Duty').value/100;
+  if(!S.paused){S.acc+=dt*S.spd;while(S.acc>=H){S.acc-=H;S.t+=H;S.cur=sim(H);
+    if(S.step===4&&S.pwm){S.fine.push({t:S.t,v4:S.cur.v4,itot:S.cur.itot});while(S.fine.length&&S.fine[0].t<S.t-FSPAN-0.002)S.fine.shift();}
+    if(++S.k%25===0)S.hist.push(S.cur);}}   // the 6 s chart keeps one point every 5 ms
+  while(S.hist.length&&S.hist[0].t<S.t-SPAN)S.hist.shift();
+  if(!S.cur)S.cur=sim(0);
+  ctx.clearRect(0,0,c.width,c.height);drawSchem(S.cur);status(S.cur);chart(lanes());
+  if(S.paused)txt(ctx,'⏸ PAUSED: read the values, then Resume',10,22,PAL.amber,12,'left');
+  else if(S.spd<1)txt(ctx,'🐢 slow motion: '+SPD.find(x=>x[0]===S.spd)[1]+' speed (the chart shows real circuit time)',10,22,PAL.amber,12,'left');});
+})();
+
 // ===== 4518: data (pinout, inside, minimal circuit, hero art) + its demo =====
 CHIP('4518',{
 pinout:{pkg:'dip',title:'CD4518 (DIP-16)',pins:[
@@ -996,6 +1346,171 @@ function draw555(dt){T5.t+=dt;const P=p555(),c=$('c555'),ctx=c.getContext('2d');
   arrowText(ctx,'→ '+fmtF(P.f)+'   (on '+Math.round(P.th/P.T*100)+'% of the time)',gx,262,PAL.yellow,15,'left');
   arrowText(ctx,slow?'slow enough to see it blink':P.f<25?'blinking fast':P.f<20000?'too fast to see: it\'s a tone! Press Listen':'ultrasonic',gx,284,PAL.muted,12,'left');}
 loop((dt,now)=>{draw555(dt);});
+})();
+
+// ===== 555 pin by pin: seven small circuits (one per step), simulated, with a live schematic and a chart =====
+(function(){
+const c=$('c555s');if(!c)return;const ctx=c.getContext('2d');
+const VCC=9,C=10e-6,H=0.001,SPAN=6;
+const S={step:0,on:false,off:false,rst:false,Q:false,vc:0,t:0,acc:0,hist:[],cur:null,burnt:false,n5:0,edges:[],onAt:null,lastOn:null,R:100e3,R1:1e3,R2:47e3,p5:0};
+const RS=[[47e3,'47 kΩ'],[100e3,'100 kΩ'],[220e3,'220 kΩ'],[470e3,'470 kΩ']];
+const R1S=[[0,'0 (a wire)'],[1e3,'1 kΩ'],[10e3,'10 kΩ'],[47e3,'47 kΩ']];
+const R2S=[[10e3,'10 kΩ'],[47e3,'47 kΩ'],[100e3,'100 kΩ']];
+const P5S=['10 nF to ground','nothing','a pot'];
+function reset(){S.Q=false;S.vc=0;S.hist=[];S.cur=null;S.burnt=false;S.n5=0;S.edges=[];S.onAt=null;S.lastOn=null;}
+function show(){document.querySelectorAll('#s555b [data-steps]').forEach(el=>{if(el.dataset.disp===undefined)el.dataset.disp=el.style.display;
+    el.style.display=el.dataset.steps.split(' ').includes(''+S.step)?el.dataset.disp:'none';});
+  document.querySelectorAll('#s555b .s5step').forEach(el=>{el.style.display=+el.dataset.step===S.step?'':'none';});}
+choices('s5R',RS.map(r=>r[1]),1,i=>{S.R=RS[i][0];});
+choices('s5R1',R1S.map(r=>r[1]),1,i=>{S.R1=R1S[i][0];reset();});
+choices('s5R2',R2S.map(r=>r[1]),1,i=>{S.R2=R2S[i][0];});
+choices('s5P5',P5S,0,i=>{S.p5=i;});
+choices('s5Steps',['0 · Pins 1, 8, 4, 3','1 · Pin 2','2 · Pin 6','3 · Pin 7','4 · One-shot','5 · Blinker','6 · Pin 5'],0,i=>{S.step=i;reset();show();if(S.paused)pause(false);});
+hold('s5On',on=>{S.on=on;});hold('s5Rst',on=>{S.rst=on;});hold('s5Off',on=>{S.off=on;});
+$('s5Pow').onclick=reset;
+function pause(on){S.paused=on;$('s5Pause').textContent=on?'▶ Resume':'⏸ Pause';}
+$('s5Pause').onclick=()=>pause(!S.paused);
+const SPD=[[1,'1×'],[0.5,'½×'],[0.25,'¼×'],[0.1,'⅒×']];S.spd=1;
+choices('s5Spd',SPD.map(x=>x[1]),0,i=>{S.spd=SPD[i][0];});
+
+// one simulation step of h seconds: returns every voltage and current of interest
+function sim(h){const st=S.step,R1=st===6?1e3:S.R1,R2=st===6?47e3:S.R2;
+  let v5=VCC*2/3;
+  if(st===6){if(S.p5===1){S.n5=S.n5*0.995+(Math.random()-0.5)*0.08;v5+=S.n5;}else if(S.p5===2)v5=+$('s5V5').value;}
+  const hi=v5,lo=v5/2,vc=S.vc;
+  const v2=st===0?0:st<=4?(S.on?0:VCC):vc, v6=st<=1?0:st<=3?(S.off?VCC:0):vc, v4=st===0&&S.rst?0:VCC;
+  const was=S.Q;if(v4<0.7)S.Q=false;else if(v2<lo)S.Q=true;else if(v6>hi)S.Q=false;   // pin 4 low stops all; then pin 2 (ON) wins over pin 6 (OFF)
+  if(S.Q!==was){if(S.Q){S.edges.push(S.t);if(S.edges.length>3)S.edges.shift();S.onAt=S.t;}else if(S.onAt!==null)S.lastOn=S.t-S.onAt;
+    if(st===6&&S.p5===1)S.n5+=(Math.random()<0.5?-1:1)*0.8;}           // supply dip when the output switches
+  const dis=!S.Q;let ic=0,i7=0,v7=0;                                  // dis: the drain transistor on pin 7 conducts
+  if(st===3){i7=dis?(VCC-2-0.1)/1000:0;v7=dis?0.1:VCC-2;}
+  else if(st===4){if(dis){ic=-S.vc/20;S.vc*=Math.exp(-h/(20*C));}else{ic=(VCC-S.vc)/S.R;S.vc+=ic/C*h;}v7=S.vc;i7=dis?-ic+VCC/S.R:0;}
+  else if(st>=5){if(dis){if(R1===0)S.burnt=true;ic=-S.vc/R2;i7=VCC/Math.max(R1,1)+S.vc/R2;v7=0.1;}else{ic=(VCC-S.vc)/(R1+R2);v7=S.vc+ic*R2;}S.vc+=ic/C*h;}
+  return {t:S.t,v2,v4,v6,v3:S.Q?VCC-1.7:0.1,i3:S.Q?(VCC-1.7-2)/470*1000:0,v5,v7,vc:S.vc,ic:ic*1e6,i7:i7*1000,dis};}
+
+// ----- drawing helpers
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),C0=hx(PAL.slate),C1=hx(PAL.bad);
+const vcol=v=>{const k=Math.max(0,Math.min(1,v/VCC));return 'rgb('+C0.map((a,i)=>Math.round(a+(C1[i]-a)*k)).join(',')+')';};
+const plus=(x,y,a='center')=>{if(a==='center'){W(ctx,[[x-9,y],[x+9,y]],PAL.redSoft,3);txt(ctx,'+9 V',x,y-6,PAL.redSoft,11);}else txt(ctx,'+9 V',x,y+4,PAL.redSoft,11,'right');};
+const fmt=(v,u)=>u==='µA'?Math.round(v)+' µA':u==='mA'?(v>=1000?'> 1 A!':(+v.toFixed(1))+' mA'):(+v.toFixed(1))+' V';
+const nd=(x,y)=>{ctx.fillStyle=PAL.ink2;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();};
+const FOCUS={0:[1,8,4,3],1:[2],2:[6],3:[7],4:[6,7],5:[2,6,7],6:[5]};
+// the pins where they really are on the chip (seen from above, notch at the top): 1-4 down the left, 8-5 up the right
+const PY={1:90,2:160,3:230,4:300,8:90,7:160,6:230,5:300},NM={1:'GND',2:'TRIG',3:'OUT',4:'RESET',5:'CTRL',6:'THR',7:'DIS',8:'VCC'};
+const plusR=(x,y)=>txt(ctx,'+9 V',x,y+4,PAL.redSoft,11,'left');
+
+// smaller symbols for this schematic: the body is scaled down, the leads still reach the given points
+const SC=0.75;
+function pt(k,ax,ay,bx,by,o={}){const mx=(ax+bx)/2,my=(ay+by)/2,{label,left,lc,...r}=o;
+  ctx.save();ctx.translate(mx,my);ctx.scale(SC,SC);part(ctx,k,(ax-mx)/SC,(ay-my)/SC,(bx-mx)/SC,(by-my)/SC,r);ctx.restore();
+  if(label){if(Math.abs(bx-ax)>Math.abs(by-ay))txt(ctx,label,mx,my-18,lc||PAL.ink,11);else txt(ctx,label,mx+(left?-18:18),my+4,lc||PAL.ink,11,left?'right':'left');}}
+const gnd=(x,y)=>{ctx.save();ctx.translate(x,y);ctx.scale(SC,SC);gndSym(ctx,0,0);ctx.restore();};
+
+function drawSchem(s){const st=S.step,f=FOCUS[st],fc=p=>f.includes(p)?PAL.yellow:PAL.muted;
+  // the chip: body, notch, pin-1 dot, the 8 legs
+  ctx.fillStyle=PAL.chip;ctx.fillRect(170,60,100,270);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1.5;ctx.strokeRect(170,60,100,270);
+  ctx.fillStyle=BG;ctx.beginPath();ctx.arc(220,60,10,0,Math.PI);ctx.fill();ctx.stroke();
+  ctx.fillStyle=PAL.muted;ctx.beginPath();ctx.arc(181,74,3,0,7);ctx.fill();
+  txt(ctx,'NE555',220,126,PAL.ink,13);
+  txt(ctx,'memory',220,190,PAL.muted,10);txt(ctx,S.Q?'ON':'OFF',220,208,S.Q?PAL.good:PAL.muted2,15);
+  txt(ctx,'drain (pin 7)',220,262,PAL.muted,10);txt(ctx,s.dis?'OPEN':'closed',220,278,s.dis?PAL.amber:PAL.muted2,12);
+  [1,2,3,4].forEach(p=>{const y=PY[p];W(ctx,[[150,y],[170,y]],f.includes(p)?PAL.yellow:WIRE,f.includes(p)?4:3);txt(ctx,p+' '+NM[p],175,y+4,fc(p),10,'left');});
+  [8,7,6,5].forEach(p=>{const y=PY[p];W(ctx,[[270,y],[290,y]],f.includes(p)?PAL.yellow:WIRE,f.includes(p)?4:3);txt(ctx,NM[p]+' '+p,265,y+4,fc(p),10,'right');});
+  // pins 1 and 8: the supply
+  W(ctx,[[150,90],[140,90],[140,100]],vcol(0));gnd(140,100);
+  W(ctx,[[290,90],[310,90],[310,70]],vcol(VCC));plus(310,70);
+  W(ctx,[[310,80],[390,80]],vcol(VCC));nd(310,80);pt('cap',390,80,390,106,{col:vcol(VCC)});txt(ctx,'100 nF',390,72,PAL.ink,12);gnd(390,108);   // decoupling, right beside pin 8
+  // pin 3: 470 Ω + LED to ground
+  W(ctx,[[150,230],[145,230]],vcol(s.v3));pt('res',145,230,95,230,{label:'470 Ω',col:vcol(s.v3)});
+  pt('led',95,230,45,230,{glow:S.Q?1:0,col:vcol(s.v3)});W(ctx,[[45,230],[25,230],[25,240]],vcol(0));gnd(25,240);
+  // pin 4: +9 V (step 0: a pull-up and a RESET button to ground)
+  if(st===0){W(ctx,[[150,300],[110,300]],vcol(s.v4));nd(110,300);pt('res',110,300,50,300,{col:vcol(s.v4)});txt(ctx,'10 kΩ',80,286,PAL.ink,11);plus(46,300,'left');
+    pt('switch',110,300,110,345,{closed:S.rst,left:true,label:'RESET',lc:S.rst?PAL.yellow:PAL.ink});gnd(110,347);}
+  else{W(ctx,[[150,300],[130,300]],vcol(VCC));plus(126,300,'left');}
+  // pin 5
+  W(ctx,[[290,300],[315,300]],vcol(s.v5));
+  if(st<6||S.p5===0){pt('cap',315,300,315,345,{label:'10 nF',col:vcol(s.v5)});gnd(315,348);}
+  else if(S.p5===1)txt(ctx,'open: picks up noise',320,304,PAL.amber,10,'left');
+  else{pt('pot',315,300,315,345,{label:'pot',col:vcol(s.v5)});gnd(315,348);}
+  // pin 2 (left)
+  if(st===0){W(ctx,[[150,160],[130,160],[130,170]],vcol(0));gnd(130,170);txt(ctx,'tied to 0 V',126,154,PAL.muted2,10,'right');}
+  else if(st<=4){W(ctx,[[150,160],[100,160]],vcol(s.v2));nd(100,160);pt('res',100,160,100,108,{label:'10 kΩ',col:vcol(s.v2)});plus(100,108);
+    pt('switch',100,160,45,160,{closed:S.on,label:'ON',lc:S.on?PAL.yellow:PAL.ink});W(ctx,[[45,160],[30,160],[30,170]],vcol(0));gnd(30,170);}
+  // pins 6 and 7 (right)
+  if(st<=1){W(ctx,[[290,230],[310,230],[310,242]],vcol(0));gnd(310,242);txt(ctx,'tied to 0 V',316,226,PAL.muted2,10,'left');}
+  if(st<=2)txt(ctx,'not used yet',296,156,PAL.muted2,10,'left');
+  if(st===2||st===3){W(ctx,[[290,230],[340,230]],vcol(s.v6));nd(340,230);pt('switch',340,230,410,230,{closed:S.off,label:'OFF',lc:S.off?PAL.yellow:PAL.ink});plusR(414,230);
+    pt('res',340,230,340,272,{label:'10 kΩ',col:vcol(s.v6)});gnd(340,274);}
+  if(st===3){W(ctx,[[290,160],[315,160]],vcol(s.v7));pt('led',370,160,315,160,{glow:s.dis?1:0,col:vcol(s.v7)});txt(ctx,'LED 2',342,188,PAL.ink,12);
+    pt('res',370,160,425,160,{col:vcol(VCC)});txt(ctx,'1 kΩ',397,188,PAL.ink,12);nd(370,160);txt(ctx,fmt(s.dis?2.1:VCC,'V'),370,150,PAL.muted2,9);plusR(429,160);}
+  if(st===4){W(ctx,[[290,160],[330,160],[330,230],[290,230]],vcol(s.vc));nd(330,160);nd(330,230);
+    pt('res',330,160,330,112,{label:'R '+fmtOhm(S.R)});W(ctx,[[330,112],[330,80]],vcol(VCC));nd(330,80);
+    W(ctx,[[330,230],[380,230]],vcol(s.vc));nd(380,230);pt('cap',380,230,380,275,{label:'10 µF',col:vcol(s.vc)});gnd(380,277);}
+  if(st>=5){W(ctx,[[290,160],[330,160]],vcol(s.v7));nd(330,160);
+    pt('res',330,160,330,112,{label:'R1 '+fmtOhm(st===6?1e3:S.R1),col:vcol(s.v7)});W(ctx,[[330,112],[330,80]],vcol(VCC));nd(330,80);
+    pt('res',330,160,330,230,{label:'R2 '+fmtOhm(st===6?47e3:S.R2),col:vcol(s.vc)});
+    W(ctx,[[290,230],[430,230]],vcol(s.vc));nd(330,230);nd(430,230);
+    W(ctx,[[150,160],[70,160],[70,40],[430,40],[430,230]],vcol(s.vc));       // the wire from pin 2, across the chip, to pin 6
+    txt(ctx,'wire: pin 2 ↔ pin 6',250,34,PAL.muted2,10);
+    pt('cap',430,230,430,280,{label:'10 µF',left:true,col:vcol(s.vc)});gnd(430,282);
+    // small markers: the drop across R1 and R2 (arrow = current direction), the capacitor node, the long wire
+    const mk=(t,x,y,a='left',c=PAL.muted2)=>txt(ctx,t,x,y,c,9,a),d1=VCC-s.v7,d2=s.v7-s.vc;
+    mk('drop '+fmt(Math.abs(d1),'V')+(Math.abs(d1)>0.05?' ↓':''),322,139,'right',PAL.amber);
+    mk('drop '+fmt(Math.abs(d2),'V')+(Math.abs(d2)>0.05?(d2>0?' ↓':' ↑'):''),322,199,'right',PAL.amber);
+    mk('OFF when above '+fmt(s.v5,'V'),296,246,'left',PAL.amber);mk('ON when below '+fmt(s.v5/2,'V'),146,176,'right',PAL.amber);
+    mk(fmt(VCC,'V'),336,90);mk(fmt(s.vc,'V'),436,222);mk(fmt(s.vc,'V')+' (same wire)',74,128);
+    if(S.burnt)txt(ctx,'💥',300,150,PAL.white,22);}
+  // live voltages on the legs
+  const vv={1:0,2:s.v2,3:s.v3,4:s.v4,5:s.v5,6:s.v6,7:s.v7,8:VCC};
+  [1,2,3,4,8,7,6,5].forEach(p=>{if(p===7&&st<=2)return;const left=p<=4;txt(ctx,fmt(vv[p],'V'),left?160:280,PY[p]-6,f.includes(p)?PAL.yellow:PAL.muted2,9);});}
+
+function status(s){const st=S.step,y1=396,y2=416;let a='',b='',col=PAL.ink;
+  if(S.burnt){txt(ctx,'💥 R1 = 0: the open drain shorted +9 V to ground.',10,y1,PAL.bad,12,'left');
+    txt(ctx,'Far too much current for pin 7: chip dead. Pick another R1.',10,y2,PAL.bad,12,'left');return;}
+  if(st===0){a=S.Q?'Running: pin 3 high (7.3 V), LED on':'Pin 4 low: everything stopped, LED off';col=S.Q?PAL.good:PAL.muted;
+    b='Pin 2 is tied low, so the chip turns ON as soon as RESET is released.';}
+  else if(st<=3){a=S.Q?'Memory ON → LED on (pin 3 high)':'Memory OFF → LED off (pin 3 low)';col=S.Q?PAL.good:PAL.muted;
+    b=st===1?(S.Q?'Released? Still ON: nothing presses OFF yet.':'Hold the ON button.'):st===2?'ON (pin 2 < 3 V) and OFF (pin 6 > 6 V) buttons.':(s.dis?'Drain open: LED 2 on pin 7 lights.':'Drain closed: LED 2 is dark.');}
+  else if(st===4){a=S.lastOn!==null?'Last pulse: '+S.lastOn.toFixed(2)+' s':S.Q?'Pulse running: the capacitor fills…':'Press ON once (a short tap).';col=S.Q?PAL.good:PAL.ink;
+    b='formula: 1.1 × R × C = '+(1.1*S.R*C).toFixed(2)+' s';}
+  else{const e=S.edges,T=e.length>=2?e[e.length-1]-e[e.length-2]:0;a=T?'Blinking at '+(1/T).toFixed(2)+' Hz (one blink every '+T.toFixed(2)+' s)':'Starting…';col=PAL.yellow;
+    if(st===5){const R1=S.R1,R2=S.R2;b='formula: 1.44 ÷ ((R1 + 2×R2) × C) = '+(1.44/((R1+2*R2)*C)).toFixed(2)+' Hz';}
+    else b='marks: ⅔ = '+fmt(s.v5,'V')+', ⅓ = '+fmt(s.v5/2,'V')+(S.p5===1?' (wobbling)':'');}
+  txt(ctx,a,10,y1,col,13,'left');txt(ctx,b,10,y2,PAL.muted,12,'left');}
+
+function chart(lanes){const x0=500,x1=792,top=10,bot=400,n=lanes.length,gap=10,lh=(bot-top-gap*(n-1))/n,X=t=>x1-(S.t-t)/SPAN*(x1-x0),s=S.cur;
+  lanes.forEach((L,i)=>{const y0=top+i*(lh+gap),yt=y0+18,yb=y0+lh-4,Y=v=>yb-(Math.max(L.lo,Math.min(L.hi,v))-L.lo)/(L.hi-L.lo)*(yb-yt);
+    ctx.fillStyle=PAL.panel;ctx.fillRect(x0,y0,x1-x0,lh);
+    txt(ctx,L.lab+(s?': '+fmt(L.get(s),L.u):''),x0+5,y0+13,L.col,11,'left');
+    [L.lo,L.hi].forEach(v=>txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.muted2,9,'right'));
+    if(L.lo<0){ctx.strokeStyle='rgba(148,163,184,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,Y(0));ctx.lineTo(x1,Y(0));ctx.stroke();txt(ctx,'0',x0-4,Y(0)+3,PAL.muted2,9,'right');}
+    ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle=PAL.amber;
+    (L.refs||[]).forEach(([v,lab])=>{ctx.beginPath();ctx.moveTo(x0,Y(v));ctx.lineTo(x1,Y(v));ctx.stroke();txt(ctx,lab,x1-4,Y(v)-3,PAL.amber,9,'right');txt(ctx,fmt(v,L.u),x0-4,Y(v)+3,PAL.amber,9,'right');});
+    (L.dyn||[]).forEach(g=>{ctx.beginPath();S.hist.forEach((h,k)=>{const xx=X(h.t),yy=Y(g(h));k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();});
+    ctx.setLineDash([]);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,lh);ctx.clip();ctx.strokeStyle=L.col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();
+    S.hist.forEach((h,k)=>{const xx=X(h.t),yy=Y(L.get(h));k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);});ctx.stroke();ctx.restore();});
+  txt(ctx,'← '+SPAN+' s ago',x0,bot+14,PAL.muted2,9,'left');txt(ctx,'now',x1,bot+14,PAL.muted2,9,'right');}
+
+const V=(lab,col,get,refs,dyn)=>({lab,col,get,lo:0,hi:VCC,u:'V',refs,dyn});
+function lanes(){const st=S.step;
+  if(st===0)return [V('pin 8 (VCC)',PAL.redSoft,h=>VCC),V('pin 4 (RESET)',PAL.orange,h=>h.v4,[[0.7,'stop below 0.7 V']]),V('pin 3 (OUT)',PAL.good,h=>h.v3),{lab:'current out of pin 3 (into the LED)',col:PAL.pink,get:h=>h.i3,lo:0,hi:15,u:'mA'}];
+  const p2=V('pin 2 (TRIG)',PAL.cyan,h=>h.v2,[[3,'⅓: ON below']]),p6=V('pin 6 (THR)',PAL.violet,h=>h.v6,[[6,'⅔: OFF above']]),p3=V('pin 3 (OUT)',PAL.good,h=>h.v3);
+  if(st<=2)return [p2,p6,p3];
+  if(st===3)return [p2,p6,p3,{lab:'current into pin 7',col:PAL.orange,get:h=>h.i7,lo:0,hi:10,u:'mA'}];
+  if(st===4)return [p2,V('capacitor = pins 6 + 7',PAL.blue,h=>h.vc,[[6,'⅔: OFF above']]),p3];
+  const cap='pins 2 + 6 = the capacitor';
+  if(st===5){const im=Math.ceil(6/S.R2*1e6*1.15/50)*50,i7=S.R1?Math.ceil((VCC/S.R1+6/S.R2)*1000*1.2):10;
+    return [V(cap,PAL.blue,h=>h.vc,[[3,'⅓: pin 2 turns ON below'],[6,'⅔: pin 6 turns OFF above']]),p3,{lab:'capacitor current (+ filling, − emptying)',col:PAL.pink,get:h=>h.ic,lo:-im,hi:im,u:'µA'},{lab:'current into pin 7',col:PAL.orange,get:h=>h.i7,lo:0,hi:i7,u:'mA'}];}
+  return [V(cap,PAL.blue,h=>h.vc,null,[h=>h.v5,h=>h.v5/2]),V('pin 5 (CTRL) = the ⅔ mark',PAL.yellow,h=>h.v5),p3];}
+
+loop(dt=>{if(!vis(c))return;
+  if(!S.burnt&&!S.paused){S.acc+=dt*S.spd;while(S.acc>=H){S.acc-=H;S.t+=H;S.cur=sim(H);if(Math.round(S.t/H)%5===0)S.hist.push(S.cur);if(S.burnt)break;}}
+  while(S.hist.length&&S.hist[0].t<S.t-SPAN)S.hist.shift();
+  if(!S.cur)S.cur=sim(0);
+  ctx.clearRect(0,0,c.width,c.height);drawSchem(S.cur);status(S.cur);chart(lanes());
+  if(S.paused)txt(ctx,'⏸ PAUSED: read the values, then Resume',10,22,PAL.amber,12,'left');
+  else if(S.spd<1)txt(ctx,'🐢 slow motion: '+SPD.find(x=>x[0]===S.spd)[1]+' speed (the chart shows real circuit time)',10,22,PAL.amber,12,'left');});
 })();
 
 // ===== 595: data (pinout, inside, minimal circuit, hero art) + its demo =====

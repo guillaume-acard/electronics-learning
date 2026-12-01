@@ -1,0 +1,9 @@
+<svg viewBox="0 0 320 200" aria-hidden="true">
+  <path d="M30 170H290" stroke="#475569" stroke-width="3"/>
+  <path d="M40 40H120L170 110H210L240 170H290" fill="none" stroke="#e879f9" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 170V40" stroke="#60a5fa" stroke-width="4" stroke-dasharray="8 6"/>
+  <circle cx="170" cy="110" r="9" fill="#fbbf24"/>
+  <text x="80" y="30" text-anchor="middle" fill="#f87171" font-size="18" font-weight="800" font-family="system-ui">9 V</text>
+  <text x="145" y="70" fill="#f59e0b" font-size="14" font-weight="700" font-family="system-ui">R</text>
+  <text x="232" y="132" fill="#f59e0b" font-size="14" font-weight="700" font-family="system-ui">LED</text>
+  <text x="290" y="190" text-anchor="end" fill="#94a3b8" font-size="14" font-weight="700" font-family="system-ui">0 V</text></svg>

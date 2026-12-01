@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<nav class="topbar"><a href="#home" class="brand">⚡ Electronics</a><div class="links"><a href="#resistor" data-nav="components">Components</a><a href="#formulas" data-nav="formulas">Formulas</a><a href="#sensors" data-nav="sensors">Sensors</a><a href="#chips" data-nav="chips">Microchips</a><a href="#parts" data-nav="parts">Real parts</a><a href="#circuits" data-nav="circuits">Circuits</a><a href="#build" data-nav="build">Build</a><a href="#quiz" data-nav="quiz">Quiz</a></div></nav>
+<nav class="topbar"><a href="#home" class="brand">⚡ Electronics</a><div class="links"><a href="#core" data-nav="core">Core ideas</a><a href="#resistor" data-nav="components">Components</a><a href="#formulas" data-nav="formulas">Formulas</a><a href="#sensors" data-nav="sensors">Sensors</a><a href="#chips" data-nav="chips">Microchips</a><a href="#parts" data-nav="parts">Real parts</a><a href="#circuits" data-nav="circuits">Circuits</a><a href="#build" data-nav="build">Build</a><a href="#quiz" data-nav="quiz">Quiz</a></div></nav>
 
 <div class="page" id="page-home" data-title="Electronics, one component at a time" style="--accent:#60a5fa" hidden>
 <div class="hero"><div class="hero-inner">
@@ -36,6 +36,8 @@
     <div class="w">Waves sloshing back and forth</div><div class="arrow">→</div><div class="e"><b>AC</b>: Alternating Current</div>
   </div>
   <p class="mt-m">And the one formula that ties them together: <code>V = I × R</code>, which in water terms is <b>pressure = flow × narrowness</b>.</p>
+  <p>Then read the <b>core ideas</b>: a short page that makes the rest intuitive.</p>
+  <div class="comp-grid"><a class="comp" data-page="core" style="--accent:#e879f9"><svg viewBox="0 0 120 60"><path d="M10 12H40L60 34H80L92 50H112" fill="none" stroke="#e879f9" stroke-width="4"/><circle cx="60" cy="34" r="5" fill="#fbbf24"/><path d="M10 52H112" stroke="#475569" stroke-width="2"/></svg><div><h3>Core ideas</h3><p>Voltage as a height, why current needs a loop, who decides the current, inputs vs outputs, how capacitors fill, thresholds and the 100 nF by every chip. With live illustrations.</p><p class="analogy">💧 Heights, slides and tanks</p><span class="open">Open →</span></div></a></div>
 </section>
 
 <section>
@@ -47,7 +49,7 @@
     <div class="comp"><svg viewBox="0 0 120 50"><path d="M35 5L85 25L35 45Z" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M5 15H35M5 35H35M85 25H115" stroke="#94a3b8" stroke-width="3"/></svg><div><h3>Op-amp (deep dive)</h3><p class="analogy">💧 A smart pump that copies a pressure, but bigger</p></div></div>
     
   </div>
-  <p class="hint">Suggested order: resistor → capacitor → diode → LED → transistor → inductor → relay → sound &amp; motion → formulas → sensors → microchips → build the circuits → try your own circuits in the Build lab → take the quiz.</p>
+  <p class="hint">Suggested order: core ideas → resistor → capacitor → diode → LED → transistor → inductor → relay → sound &amp; motion → formulas → sensors → microchips → build the circuits → try your own circuits in the Build lab → take the quiz.</p>
 </section>
 
 <section>
@@ -86,6 +88,152 @@
 </section>
 
 
+</main>
+</div>
+
+<div class="page wide" id="page-core" data-title="Core Ideas" style="--accent:#e879f9" hidden>
+<div class="hero"><div class="hero-inner">
+  <div><span class="eyebrow">Before the components</span><h1>Core Ideas</h1><p class="tag">The handful of ideas that make every circuit make sense: voltage as a height, loops, loads, inputs and outputs, filling capacitors, thresholds.</p><div class="facts"><span>⛰ Voltage = height</span><span>↻ Current needs a loop</span><span>⇄ Inputs listen, outputs push</span></div></div>
+  <div class="illus"><svg viewBox="0 0 320 200" aria-hidden="true">
+  <path d="M30 170H290" stroke="#475569" stroke-width="3"/>
+  <path d="M40 40H120L170 110H210L240 170H290" fill="none" stroke="#e879f9" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 170V40" stroke="#60a5fa" stroke-width="4" stroke-dasharray="8 6"/>
+  <circle cx="170" cy="110" r="9" fill="#fbbf24"/>
+  <text x="80" y="30" text-anchor="middle" fill="#f87171" font-size="18" font-weight="800" font-family="system-ui">9 V</text>
+  <text x="145" y="70" fill="#f59e0b" font-size="14" font-weight="700" font-family="system-ui">R</text>
+  <text x="232" y="132" fill="#f59e0b" font-size="14" font-weight="700" font-family="system-ui">LED</text>
+  <text x="290" y="190" text-anchor="end" fill="#94a3b8" font-size="14" font-weight="700" font-family="system-ui">0 V</text></svg></div></div></div>
+<main>
+<div class="cl-layout"><aside class="cl-menu" id="core-menu"><h4>The big ideas</h4><a href="#covolt"><span class="n">⛰</span>Voltage = height</a><a href="#copath"><span class="n">↻</span>Current needs a loop</a><a href="#coload"><span class="n">🔋</span>The load sets the current</a><a href="#coio"><span class="n">⇄</span>Inputs listen, outputs push</a><a href="#cocap"><span class="n">⏳</span>Capacitors take time</a><a href="#cothr"><span class="n">⎍</span>Thresholds and edges</a><a href="#codec"><span class="n">⚡</span>The 100 nF by each chip</a><a href="#corecap"><span class="n">✓</span>Rules of thumb</a></aside><div class="cl-content"><section id="covolt" data-menu="Voltage = height" data-icon="⛰" data-group="The big ideas">
+  <h2><span class="num">1</span>Voltage is a height above ground</h2>
+  <p class="tldr">A voltage is always measured <b>between two points</b>. On a schematic, "pin 7 is at 2 V" means "2 V higher than <b>ground</b>", the 0 V reference. Think of it as a <b>height</b>. <b>Every point of one wire is at the same height.</b> Voltage only changes <b>across parts</b>, where the "water" falls down a step.</p>
+  <p><b>Water picture:</b> the battery is a pump that lifts water 9 m up. The water then flows down through the parts back to the ground. A wire is a flat pipe: no fall, so the same height all along. A resistor is a steep slide. An LED is a fixed 2 m step. Whatever the path, the falls always add up to the 9 m the pump lifted.</p>
+  <div class="controls">
+    <span class="hint">Switch (or a chip's transistor):</span><span id="coVsw"></span>
+    <span class="hint">Resistor:</span><span id="coVr"></span>
+  </div>
+  <canvas id="coVolt" width="800" height="330"></canvas>
+  <p class="hint">The yellow probe walks around the loop. On the right, the same walk as a height profile: <b>flat on wires, a drop across each part</b>. Wires of the same colour are the same "node": one single voltage.</p>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"So the voltage goes in the direction of the wire connected to ground? And all the other wires along the way get the same value?"</b> Almost. Current flows from + towards ground, and the height (voltage) goes <b>down</b> on the way. But it doesn't fall along a wire: it falls only across parts. Every wire, and everything touching it, has <b>one</b> value. That's why the chip pages call it a "node": pin 2, pin 6 and the top of the capacitor in the 555 blinker are one node, so they always show the same voltage.</p>
+    <p><b>"The LED on the 555's pin 7 is lit, but pin 7 is at 0.1 V. With 9 V in and 2 V used by the LED, shouldn't there be 5 V left?"</b> Choose "closed" above, that's exactly that circuit. The drops share out the 9 V: about 6.9 V on the resistor, 2 V on the LED, 0.1 V on the closed switch (pin 7's transistor). Nothing is "left over": the resistor takes whatever the others don't. Pin 7 is measured from ground, so it shows only the last small step: 0.1 V. Now choose "open": no current, so the resistor drops nothing and the open switch takes almost the whole push.</p>
+    <p><b>Why does the resistor take "the rest"?</b> An LED and a closed switch have an almost fixed drop. A resistor's drop is V = R × I: the current settles exactly where the resistor's drop fills the gap. That's how a resistor sets an LED's current: (9 − 2 − 0.1) ÷ 470 Ω ≈ 15 mA.</p>
+  </div>
+</section>
+
+<section id="copath" data-menu="Current needs a loop" data-icon="↻">
+  <h2><span class="num">2</span>Current needs a loop, and takes every open path</h2>
+  <p class="tldr">Current only flows around a <b>closed loop</b> from + back to −. When there are several paths, it splits, and most of it goes through the <b>easiest</b> one. A chip <b>input</b> is a path that is almost closed: it takes practically nothing.</p>
+  <p>Here is the classic <b>pull-up + button</b> on a chip input (like the 555's RESET, pin 4). Hold the button and watch where the current goes.</p>
+  <div class="controls">
+    <button id="coPbtn">👆 Hold the button</button>
+    <span class="hint">Between +9 V and the input:</span><span id="coPr"></span>
+  </div>
+  <canvas id="coPath" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"When I press the button, the 9 V current goes into the resistor and through the button to ground, without going into the pin?"</b> Yes. The current goes +9 V → 10 kΩ → button → ground: 9 V ÷ 10 kΩ = 0.9 mA. The pin takes almost nothing, but it <b>sees</b> the voltage of its node, and that node is now tied to ground by the button: 0 V. The pin reacts to the voltage, not to a current flowing into it.</p>
+    <p><b>"Why does pin 4 need a 10 kΩ resistor and pin 8 doesn't?"</b> Choose "a plain wire" and press: the button now joins +9 V straight to ground with nothing to slow the flow. That's a <b>short circuit</b>: amps flow, the battery heats and the wire or button can burn. The 10 kΩ is there for the moment the button is pressed. Pin 8 is different: it's the chip's power input, and the chip itself is the load that limits its current (a few mA). Nothing ever shorts it to ground.</p>
+    <p><b>Why 10 kΩ and not 100 Ω?</b> With 100 Ω, pressing the button wastes 90 mA, a lot from a 9 V battery. With 10 kΩ it's only 0.9 mA, and it's still plenty to hold the input high, because the input takes almost nothing.</p>
+  </div>
+</section>
+
+<section id="coload" data-menu="The load sets the current" data-icon="🔋">
+  <h2><span class="num">3</span>The battery gives the voltage; the load decides the current</h2>
+  <p class="tldr">A 9 V battery doesn't push a fixed number of mA. It holds (about) 9 V, and each part connected to it <b>takes</b> the current it needs: I = V ÷ R for a resistor, a few mA for a chip, hundreds for a motor. <b>Currents add up</b>: the battery gives the total.</p>
+  <p><b>Water picture:</b> a water tower. Its height (pressure) is fixed. How much water leaves it depends on how many taps are open, and how wide.</p>
+  <div class="controls" id="coLoads"></div>
+  <canvas id="coLoad" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"How much mA does a standard 9 V battery give?"</b> As much as the circuit asks, up to a limit. A 9 V alkaline battery holds about <b>500 mAh</b> (500 mA for 1 hour, or 5 mA for 100 hours). It's happy below ~50 mA. Above ~100 mA its voltage sags (its <b>internal resistance</b> is about 1.5 Ω) and it empties fast. For motors, use AA cells or a mains adapter. Turn on the motor above to see both effects.</p>
+    <p><b>"How do I calculate the mA into pin 8?"</b> Add up everything that flows out of the chip. The 555's own circuits use ~5 mA (the datasheet's "supply current"). Then add what its outputs give: pin 3 → 470 Ω → LED: (7.3 − 2) ÷ 470 ≈ 11 mA. Add the timing resistors (9 V ÷ 48 kΩ ≈ 0.2 mA). Pin 8 ≈ 5 + 11 + 0.2 ≈ 16 mA. Everything that goes in through pin 8 comes out through pin 1 (ground) or an output.</p>
+    <p><b>How long will it last?</b> Hours ≈ capacity ÷ current: 500 mAh ÷ 16 mA ≈ 30 hours of blinking.</p>
+  </div>
+</section>
+
+<section id="coio" data-menu="Inputs listen, outputs push" data-icon="⇄">
+  <h2><span class="num">4</span>Inputs listen, outputs push</h2>
+  <p class="tldr">A chip <b>input</b> is like a voltmeter: it only <b>looks</b> at the voltage of its node (above or below a mark?) and takes almost no current. An <b>output</b> is a small pump: it pushes its node to 0 V or to the supply and gives current to what's connected. Never leave an input <b>floating</b> (connected to nothing).</p>
+  <p><b>Water picture:</b> an input is a pressure gauge on the pipe: it reads, nothing flows into it. An output is a tap fed by the chip.</p>
+  <div class="controls">
+    <span class="hint">The input is connected to:</span><span id="coIn"></span>
+    <button id="coHand">✋ Hold your hand near it</button>
+  </div>
+  <canvas id="coIO" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Which pins are inputs and which are outputs?"</b> The pinout tells you. On the 555: pins 2, 4, 5, 6 are inputs (they watch voltages); pin 3 is the output (it pushes current); pin 7 is a special output that can only pull down (a drain); pins 1 and 8 are power. On the 4017: 13, 14, 15 are inputs; Q0–Q9 and CO are outputs.</p>
+    <p><b>Why does a floating input go crazy?</b> It takes almost no current, so even a tiny stray charge (your hand, the 50 Hz of the house wiring, the next wire) is enough to move its voltage. A 10 kΩ pull-up or pull-down is a gentle "default": strong enough to beat stray charges, weak enough that a button or an output can still overrule it.</p>
+    <p><b>Pull-up or pull-down?</b> Pick the resting state you want. If the pin acts when it goes <b>low</b> (555 pin 2, pin 4), rest it high with a pull-up and press it to ground. If it acts when <b>high</b> (4017 clock, reset), rest it low with a pull-down and press it to +.</p>
+  </div>
+</section>
+
+<section id="cocap" data-menu="Capacitors take time" data-icon="⏳">
+  <h2><span class="num">5</span>A capacitor takes time to fill</h2>
+  <p class="tldr">A capacitor is a small <b>tank</b>. Filled through a resistor (a narrow pipe), its voltage rises <b>quickly at first, then slower and slower</b>, because the fuller it gets, the less push is left to fill it. After R × C seconds it's at 63 %, after 5 × R × C it's practically full. That's how every timer on this site measures time.</p>
+  <div class="controls">
+    <span class="hint">Switch:</span><span id="coCsw"></span>
+    <span class="hint">R:</span><span id="coCr"></span>
+  </div>
+  <canvas id="coCap" width="800" height="320"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"In the 555's step 4, pin 6's voltage grows slowly. Is it the time the capacitor fills? So while it's filling, not all the voltage goes to pin 6: some goes to the capacitor?"</b> Very close. Pin 6 <b>is</b> the top of the capacitor (same node), so pin 6 shows the capacitor's voltage. The 9 V is shared between the <b>resistor</b> and the <b>capacitor</b>: at the start the empty capacitor has 0 V and the resistor takes all 9 V (big current, fast filling). As the capacitor fills, it takes more of the 9 V and the resistor less, so the current and the filling slow down. Look at the bar above: the two always add up to 9 V.</p>
+    <p><b>Why does a bigger R or C make it slower?</b> Bigger R = narrower pipe (less flow). Bigger C = bigger tank (more water to fill). Time ∝ R × C: 10 kΩ × 100 µF = 1 s.</p>
+  </div>
+</section>
+
+<section id="cothr" data-menu="Thresholds and edges" data-icon="⎍">
+  <h2><span class="num">6</span>Digital: above or below a mark</h2>
+  <p class="tldr">A digital input only asks one question: <b>is the voltage above or below a mark?</b> The 555 has marks at ⅓ and ⅔ of the supply; a CMOS chip's mark is around half. A slow or noisy voltage close to a single mark makes the answer <b>flicker</b>. The fix is <b>two marks</b> (a <b>Schmitt trigger</b>): turn ON above the high one, OFF only below the low one.</p>
+  <p>Many inputs react to an <b>edge</b> (the moment the answer changes) rather than to the level: a counter's clock moves once per <b>rising edge</b>. So a flickering answer means extra counts.</p>
+  <div class="controls">
+    <span class="hint">Marks:</span><span id="coTm"></span>
+    <span class="hint">Noise:</span><span id="coTn"></span>
+  </div>
+  <canvas id="coThr" width="800" height="320"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Why does the 555's output stay ON after I release pin 2?"</b> Because the chip holds a <b>memory</b> (a flip-flop). The marks only say when to <b>change</b> it: below ⅓ on pin 2 = set ON, above ⅔ on pin 6 = set OFF. In between, nothing happens and the memory keeps its state. That's also what makes two marks work: the zone between them is "keep what you had".</p>
+    <p><b>Where else is this?</b> A push button's bounce (CD4017 step 1), a light sensor at dusk, a guitar signal into a fuzz: everywhere a slow or noisy voltage must become a clean on/off.</p>
+  </div>
+</section>
+
+<section id="codec" data-menu="The 100 nF by each chip" data-icon="⚡">
+  <h2><span class="num">7</span>Why every chip gets a 100 nF capacitor</h2>
+  <p class="tldr">Each time a chip's output switches, the chip gulps a burst of current for a few millionths of a second. The supply wires are long and slow to react, so the voltage at the chip <b>dips</b>, and a dip can confuse the chip (a false reset, a wrong count). A <b>100 nF capacitor right beside the power pins</b> is a tiny local tank that feeds those bursts at once.</p>
+  <p><b>Water picture:</b> a house at the end of a long thin pipe. When someone opens a tap suddenly, the pressure in the house drops. A small water tank in the house covers the sudden demand while the long pipe catches up.</p>
+  <div class="controls">
+    <span class="hint">Beside the chip:</span><span id="coDc"></span>
+  </div>
+  <canvas id="coDec" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Does pin 5 of the 555 also need a capacitor to ground?"</b> Not for power: that 10 nF does a different job. Pin 5 is the inside ⅔ mark itself. The capacitor keeps the mark steady against the same supply dips and noise. Without it, the mark wobbles and the timing jitters (555 step 6 shows it). It's good practice in every 555 circuit, even when the timing doesn't matter.</p>
+    <p><b>Why "right beside" the chip?</b> The burst must come from close by. A capacitor at the other end of the breadboard is behind the same long wires as the battery.</p>
+  </div>
+</section>
+
+<section id="corecap" data-menu="Rules of thumb" data-icon="✓">
+  <h2><span class="num">8</span>Rules of thumb</h2>
+  <p class="tldr">The ideas above in one list, to check a circuit before you build it.</p>
+  <ol>
+    <li><b>Voltage is between two points.</b> A voltage at a pin means "from ground". Every point of one wire is at the same voltage.</li>
+    <li><b>The drops around a loop add up to the supply.</b> Fixed drops (LED ≈ 2 V, diode ≈ 0.7 V, closed transistor ≈ 0.1 V) take their share; the resistor takes the rest.</li>
+    <li><b>Current needs a closed loop.</b> No loop, no current, no light. A wire straight from + to − is a short circuit: always have a part that limits the current.</li>
+    <li><b>The load decides the current.</b> Add up every branch: that's what the battery (or a chip's pin 8) delivers.</li>
+    <li><b>Inputs look, outputs push.</b> Inputs take almost no current and must never float: give them a pull-up or pull-down, a wire, or an output.</li>
+    <li><b>An output is a small pump.</b> A few mA (CMOS) to ~200 mA (555 pin 3). For more, use a transistor.</li>
+    <li><b>Capacitors take time:</b> R × C seconds to reach 63 %, ~5 × R × C to be full.</li>
+    <li><b>Digital = above or below a mark.</b> Noisy or slow signals need two marks (Schmitt) or a debounce capacitor.</li>
+    <li><b>Every chip: 100 nF</b> between its power pins, right beside it.</li>
+  </ol>
+  <p>Next: the <a class="navlink" href="#formulas">formulas</a> put numbers on all of this, and the <a class="navlink" href="#resistor">component pages</a> look at each part in detail.</p>
+</section>
+</div></div>
+<div class="pager"><a href="#home"><small>← Previous</small>Home</a><a class="next" href="#resistor"><small>Next →</small>Resistor</a></div>
 </main>
 </div>
 
@@ -262,7 +410,7 @@
   </ul>
 </section>
 </div></div>
-<div class="pager"><a href="#home"><small>← Previous</small>Home</a><a class="next" href="#capacitor"><small>Next →</small>Capacitor</a></div>
+<div class="pager"><a href="#core"><small>← Previous</small>Core ideas</a><a class="next" href="#capacitor"><small>Next →</small>Capacitor</a></div>
 </main>
 </div>
 
@@ -1690,6 +1838,7 @@
   </div>
   <canvas id="c555" width="800" height="300"></canvas>
   <p class="hint">Frequency = 1.44 ÷ ((R1 + 2×R2) × C). Pick 10 nF and the blinking becomes an audible <b>tone</b>: that's how cheap buzzers, sirens and the classic "Atari Punk Console" synth work.</p>
+  <p class="hint">Pins 2, 5, 6 and 7 still unclear? The <a href="#s555b" class="navlink">pin-by-pin part below</a> builds the blinker one pin at a time, with a chart for each step.</p>
   
   <h3 class="cx-h">🔌 Minimal circuit: every leg connected</h3>
   <p class="hint">The chip as it really sits (seen from above, notch at the top): each leg goes straight out to what it connects to. Hover a leg or a table row to highlight it.</p>
@@ -1697,6 +1846,125 @@
   <h3 class="cx-h">📌 NE555 pinout and what each pin does</h3>
   <p class="hint">Tap or hover a pin (on the chip, in the schematic or in the table) to see what it does and how to wire it. Colours: red = power, grey = ground, blue = input, green = output, amber = control.</p>
   <div class="chipx" data-chip="555"></div>
+
+  <div id="s555b">
+  <h3 class="cx-h">🪜 Pin by pin: building the blinker one step at a time</h3>
+  <p class="tldr">Inside, the 555 is a <b>memory</b> (ON or OFF) with two "buttons": <b>pin 2</b> is the <b>ON button</b> (pressed when its voltage falls below ⅓ of the supply), <b>pin 6</b> is the <b>OFF button</b> (pressed when its voltage rises above ⅔). <b>Pin 7</b> is a <b>drain tap</b> to ground, open while the memory is OFF. <b>Pin 5</b> moves the ⅓ and ⅔ marks. The blinker is just a capacitor that presses both buttons by itself.</p>
+  <p>Step 0 quickly covers the four simple pins (<b>1, 8, 4, 3</b>: power, reset, output). Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 4 down the left, 8 to 5 up the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="s5Steps"></div>
+  <div class="controls">
+    <button id="s5Rst" data-steps="0">👆 RESET button (pin 4)</button>
+    <button id="s5On" data-steps="1 2 3 4">👆 ON button (pin 2)</button>
+    <button id="s5Off" data-steps="2 3">👆 OFF button (pin 6)</button>
+    <span data-steps="4" class="hint">R =</span><span id="s5R" data-steps="4"></span>
+    <span data-steps="5" class="hint">R1 =</span><span id="s5R1" data-steps="5"></span>
+    <span data-steps="5" class="hint">R2 =</span><span id="s5R2" data-steps="5"></span>
+    <span data-steps="6" class="hint">Pin 5:</span><span id="s5P5" data-steps="6"></span>
+    <span data-steps="6"><label class="slider">Pot voltage<input id="s5V5" type="range" min="2" max="8" step="0.1" value="6"></label></span>
+    <button id="s5Pow">🔌 Power off and on</button>
+    <button id="s5Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="s5Spd"></span>
+  </div>
+  <canvas id="c555s" width="800" height="430"></canvas>
+
+  <div class="box s5step" data-step="0">
+    <h4>Step 0 · Pins 1, 8, 4 and 3: power, reset, output</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 1 (GND)</b> to ground and <b>pin 8 (VCC)</b> to +9 V, with a 100 nF capacitor from pin 8 to ground right beside the chip. <i>Why:</i> like every chip, the 555 needs power. The 100 nF is a small local reserve that covers the quick current gulps each time the output switches.</li>
+      <li><b>Pin 3 (OUT)</b> → 470 Ω → LED → ground. <i>Why:</i> pin 3 is the result. It's either high (about 1.7 V under the supply, so 7.3 V here) or low (0 V), and can give up to ~200 mA. The 470 Ω limits the LED to about 11 mA.</li>
+      <li><b>Pin 4 (RESET)</b>: a 10 kΩ to +9 V and a push button to ground. Normally you just wire it to +9 V; the button is only here to show what it does.</li>
+      <li>For this test only: pins 2 and 6 to ground (we'll see why in steps 1 and 2: it means "always ON").</li>
+      <li><b>Pin 5</b>: 10 nF to ground. Not really needed in this step: pins 2 and 6 sit firmly at 0 V, far from the ⅓ and ⅔ marks, so a little wobble of the marks changes nothing. It stays because every 555 circuit has it and the next steps need steady marks (step 6 shows why). Never wire pin 5 straight to ground or +9 V: that would move the marks to 0 V or 9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the LED is on. Hold RESET: pin 4 falls below 0.7 V, the chip stops and pin 3 goes to 0 V, whatever the other pins say. Release: it runs again. The chart shows that pin 8 never moves, and that the current out of pin 3 is about 11 mA while the LED is lit.</p>
+    <p><b>Why have a reset at all?</b> It's an off switch that beats everything: in the dice project (13) the button on pin 4 starts and stops the rolling. Never leave it unconnected: a floating pin 4 can stop the chip at random.</p>
+  </div>
+  <div class="box s5step" data-step="1">
+    <h4>Step 1 · Pin 2 (TRIG): the ON button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Pins 8 and 4 to +9 V, pin 1 to ground, pin 3 → 470 Ω → LED → ground (the part you know).</li>
+      <li>A <b>10 kΩ</b> from pin 2 to +9 V (a <b>pull-up</b>: it holds pin 2 at 9 V when nothing else touches it).</li>
+      <li>A <b>push button</b> from pin 2 to ground.</li>
+      <li>Pin 6 straight to ground (so the OFF button is never pressed in this step). Pin 5: 10 nF to ground (step 6 explains it).</li>
+    </ol>
+    <p><b>What happens:</b> pin 2 sits at 9 V. The "⅓ watcher" inside compares it with 3 V (⅓ of 9 V). Hold the ON button: pin 2 falls to 0 V, below 3 V, so the memory goes <b>ON</b> and the LED lights. <b>Release it: the LED stays on.</b> The chip remembers. Only a power cycle (or pin 4) turns it off, because nothing presses the OFF button yet.</p>
+    <p><b>Why "below ⅓" and not "button pressed"?</b> The chip doesn't see buttons, only voltages. Anything that pulls pin 2 under 3 V is a "press": a button, a sensor, or (step 5) a capacitor that has emptied.</p>
+    <p><b>Why the pull-up?</b> Without it, pin 2 would "float" when the button is released: it could drift below 3 V by itself and switch the chip on at random. The 10 kΩ keeps it clearly high, and is big enough that pressing the button only lets 0.9 mA flow.</p>
+  </div>
+  <div class="box s5step" data-step="2">
+    <h4>Step 2 · Pin 6 (THR): the OFF button</h4>
+    <p><b>Build:</b> keep step 1, but take pin 6 off ground and add:</p>
+    <ol>
+      <li>A <b>10 kΩ</b> from pin 6 to ground (a <b>pull-down</b>: holds pin 6 at 0 V).</li>
+      <li>A second <b>push button</b> from pin 6 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the "⅔ watcher" compares pin 6 with 6 V (⅔ of 9 V). Press the OFF button: pin 6 jumps to 9 V, above 6 V, so the memory goes <b>OFF</b> and the LED goes out. It stays off after you release. You now have an ON button and an OFF button: that's exactly what the 555's memory (a <b>flip-flop</b>) is.</p>
+    <p><b>Hold both at once:</b> pin 2 wins, the output stays ON. On the 555, the trigger always has the last word.</p>
+    <p><b>Why two different marks (⅓ and ⅔)?</b> So that there's a gap between "turn on" and "turn off". In step 5, the capacitor travels across that gap, and the time it takes is the blink time.</p>
+  </div>
+  <div class="box s5step" data-step="3">
+    <h4>Step 3 · Pin 7 (DIS): the drain tap</h4>
+    <p><b>Build:</b> keep step 2 and add:</p>
+    <ol>
+      <li>From +9 V: a <b>1 kΩ</b>, then a second LED (anode towards the resistor, cathode towards pin 7).</li>
+    </ol>
+    <p><b>What happens:</b> the two LEDs are <b>opposite</b>. Inside, pin 7 is the collector of a transistor whose emitter is on ground. When the memory is <b>OFF</b>, that transistor conducts: pin 7 is connected to ground, current flows through the second LED (about 7 mA) and it lights. When the memory is <b>ON</b>, the transistor is open: pin 7 is "not connected" and the second LED is dark.</p>
+    <p><b>Water analogy:</b> pin 7 is a drain at the bottom of a tank. OFF = drain open, ON = drain closed.</p>
+    <p><b>Why is it needed?</b> On its own it just pulls things to ground. Its real job (step 4) is to <b>empty the timing capacitor</b> at the right moment, so the next cycle starts from low again. Pin 7 can only <b>pull down</b>: it never supplies current, so it always needs a resistor to + (here 1 kΩ + LED).</p>
+  </div>
+  <div class="box s5step" data-step="4">
+    <h4>Step 4 · A capacitor presses the OFF button: the one-shot timer</h4>
+    <p><b>Build:</b> keep the ON button on pin 2 (with its pull-up). Remove the OFF button, its pull-down and the second LED, then:</p>
+    <ol>
+      <li>Join pin 6 and pin 7 with a wire.</li>
+      <li>A resistor <b>R</b> from that pair to +9 V.</li>
+      <li>A <b>10 µF</b> capacitor from that pair to ground (− leg to ground).</li>
+    </ol>
+    <p><b>What happens:</b> at rest the memory is OFF, so pin 7 drains the capacitor: it stays at 0 V. Press ON: the drain closes and the capacitor <b>fills through R</b> (the curve on the chart). When it reaches 6 V (⅔), it "presses" pin 6 by itself: the memory goes OFF, pin 7 opens the drain and empties the capacitor <b>at once</b>. The LED stayed on for <b>1.1 × R × C</b> seconds, however briefly you pressed.</p>
+    <p><b>Why join 6 and 7?</b> Pin 6 watches the capacitor, pin 7 empties it. Together: "when full enough, turn off and empty". Bigger R or bigger C = slower filling = a longer pulse. This is the <b>monostable</b> (one-shot) mode: staircase lights, delays, debouncing a button. If you keep holding the button past the end, pin 2 wins (step 2) and the LED stays on until you let go.</p>
+  </div>
+  <div class="box s5step" data-step="5">
+    <h4>Step 5 · The capacitor presses both buttons: the blinker</h4>
+    <p><b>Build:</b> remove the button and its pull-up, then:</p>
+    <ol>
+      <li><b>R1</b> from +9 V to pin 7.</li>
+      <li><b>R2</b> from pin 7 to pin 6.</li>
+      <li>Join pin 6 and pin 2 with a wire (they are on opposite sides of the chip, so the wire crosses over it).</li>
+      <li>The <b>10 µF</b> capacitor from pins 2 + 6 to ground.</li>
+    </ol>
+    <p><b>What happens:</b> the capacitor fills through <b>R1 + R2</b> (memory ON, LED on). At 6 V it presses OFF (pin 6): pin 7 opens the drain, and the capacitor empties, but this time <b>through R2</b>, so it takes time. At 3 V it presses ON (pin 2): the drain closes and it fills again. It bounces between 3 V and 6 V forever: that's the blink. The 3rd chart shows the current in the capacitor: positive while filling, negative while emptying.</p>
+    <p><b>Read the amber markers on the schematic:</b> they show the drop across R1 and R2, with an arrow for the current's direction. While filling, the current goes down through R1 and R2 into the capacitor (both ↓), and R2, the big one, takes most of the drop. While emptying, pin 7 is at 0.1 V: R1 takes almost the whole 9 V (↓ into pin 7), and R2's current turns around (↑): the capacitor now pushes its charge back up through R2 into pin 7. The grey values show that the long wire, pin 2, pin 6 and the capacitor are always at the same voltage: one node.</p>
+    <p><b>Why R2?</b> Without it, pin 7 would empty the capacitor at once (like step 4) and the "off" time would be almost zero. R2 sets how long the LED stays off: 0.693 × R2 × C.</p>
+    <p><b>Why R1?</b> While the drain is open, pin 7 is a short to ground. R1 is all that stops +9 V from pouring straight into it: the 4th chart shows that current (about 9 V ÷ R1). <b>Try R1 = 0</b> to see why it's never left out. R1 is also part of the on time, 0.693 × (R1 + R2) × C, so the LED is always on a bit longer than off.</p>
+  </div>
+  <div class="box s5step" data-step="6">
+    <h4>Step 6 · Pin 5 (CTRL): moving the marks</h4>
+    <p><b>Inside:</b> the ⅓ and ⅔ marks come from three equal 5 kΩ resistors between +9 V and ground. Pin 5 is wired straight to the ⅔ point (6 V), and the ⅓ mark is always half of it.</p>
+    <p><b>Build</b> the blinker from step 5 (R1 = 1 kΩ, R2 = 47 kΩ) and choose what goes on pin 5:</p>
+    <ol>
+      <li><b>10 nF to ground</b> (the normal choice): the capacitor smooths the mark, it stays at exactly 6 V. Steady blinking.</li>
+      <li><b>Nothing</b>: it works, but the mark wobbles with every bit of noise on the supply (for example the dip each time the LED switches). The blink timing jitters. In an audio circuit you'd hear a rough, unsteady tone.</li>
+      <li><b>A voltage of your choice</b> (the middle leg of a 10 kΩ potentiometer between +9 V and ground): the marks move. Lower = the capacitor travels a shorter way = <b>faster</b>. Higher = <b>slower</b>.</li>
+    </ol>
+    <p><b>Why is it useful?</b> Changing pin 5 with another signal changes the frequency without touching R or C: sirens, the two-tone "pin-pon" (circuit project 17), synth vibrato.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>In step 4, why does pin 6 rise slowly? Does part of the voltage go into the capacitor instead of pin 6?</b> Not quite: pin 6 is wired to the capacitor's + leg, so pin 6's voltage <i>is</i> the capacitor's voltage. Nothing is shared between them, and pin 6 takes no current. What's shared is the 9 V between <b>R</b> and the <b>capacitor</b>: V(R) + V(capacitor) = 9 V. The capacitor's voltage rises only as charge comes in, and charge comes in through R, which limits the flow. At the start the capacitor is at 0 V, so all 9 V is across R: the most current (90 µA with 100 kΩ), the fastest rise. As the capacitor fills, less voltage is left across R, so less current flows and the rise slows down: that's why the curve bends. Reaching ⅔ (6 V) always takes 1.1 × R × C, hence the formula. 💧 A tank filled through a narrow pipe from a reservoir: the fuller the tank, the less pressure difference pushes water in. Pin 6 is a level gauge on the tank.</p>
+    <p><b>So does the voltage "flow" towards ground, and do all the wires along the way get the same value?</b> Voltage doesn't flow: <b>current</b> flows (from + to −, through the parts). Voltage is a <b>level</b> at each point, like a water height measured from the ground. Everything joined by plain wire is one point (a <b>node</b>) and has the <b>same</b> voltage: in step 4, pin 6, pin 7, the bottom of R and the capacitor's + leg are one node, which is why they always show the same value and the same wire colour on the schematic. The voltage only changes <b>across a part</b> (resistor, LED, capacitor): that's the "drop". Going from +9 V to ground through any path, the drops always add up to 9 V.</p>
+    <p><b>In step 3, LED 2 is lit but pin 7 shows only 0.1 V. Shouldn't there be 9 − 2 = 7 V left after the LED?</b> The "leftover" 7 V doesn't stay at pin 7: the <b>1 kΩ resistor takes it</b>. Follow the path from +9 V to ground: 1 kΩ → LED → pin 7 → the open drain transistor → ground. The drops add up to 9 V: transistor ≈ 0.1 V, LED ≈ 2 V, so the resistor gets the rest, 6.9 V. That sets the current: 6.9 V ÷ 1 kΩ = 6.9 mA. A resistor has no fixed drop: it takes whatever voltage is left, and the current settles where everything adds up. On the schematic: 9 V above the resistor, 2.1 V between the resistor and the LED, 0.1 V at pin 7. When the drain closes, no current flows, so the resistor drops nothing and the point between it and the LED goes back up to 9 V.</p>
+    <p><b>When I press the RESET button (step 0), does the current go through the resistor to ground instead of into pin 4?</b> Yes. The current flows +9 V → 10 kΩ → button → ground: 9 V ÷ 10 kΩ = 0.9 mA, and almost none goes into pin 4. That's fine, because pin 4 doesn't need current: it only <b>looks at its voltage</b>, like a pressure gauge on a pipe. Button released: no current flows in the resistor, so it "loses" no voltage and pin 4 sees the full 9 V. Button pressed: pin 4 is joined straight to ground, so it sees 0 V, and the whole 9 V is across the resistor. The resistor is there so the button doesn't short +9 V to ground (without it, the current would be huge). It's the same trick for every button on a chip input: the pull-ups on pins 2 and 4, the pull-down on pin 6.</p>
+    <p><b>Why does pin 4 get a 10 kΩ, but pin 8 doesn't?</b> Two reasons. 1) The resistor is only there because of the <b>button</b>: normally pin 4 is wired straight to +9 V with no resistor (steps 1 to 6). With a button to ground, you need something that can "give way" when the button is pressed, otherwise it's a short. Nothing ever pulls pin 8 to ground, so it needs nothing. 2) Pin 8 is the <b>power input</b>: the whole chip and everything on pin 3 drink through it (a few mA for the chip, ~11 mA for the LED, up to 200 mA). A resistor "eats" a voltage equal to current × resistance: 15 mA × 10 kΩ would be 150 V, so in practice the chip would get almost nothing and stop working. Pin 4 only <i>reads</i> a voltage and takes a fraction of a mA, so through 10 kΩ it loses almost nothing.</p>
+    <p><b>Why does the output stay ON when I release the button in step 1?</b> Because the 555 has a memory inside. Pin 2 only <i>sets</i> it; it takes pin 6 (or pin 4) to clear it.</p>
+    <p><b>Are pins 2 and 6 inputs or outputs?</b> Inputs: they only <i>look</i> at a voltage and take almost no current. That's why a big resistor and a capacitor are enough to drive them.</p>
+    <p><b>What's the difference between pin 3 and pin 7?</b> Pin 3 pushes current out (up to ~200 mA) <i>and</i> pulls it in: it's the real output. Pin 7 can only pull to ground, and only while the output is OFF. They switch at the same moment, in opposite directions.</p>
+    <p><b>What's the difference between pin 4 (reset) and pin 6?</b> Pin 6 is a "soft" OFF that the capacitor uses every cycle. Pin 4 is an emergency stop: while it's low, nothing (not even pin 2) can turn the chip on.</p>
+    <p><b>Why are pins 2 and 6 joined in the blinker but not in the one-shot?</b> In the blinker, the capacitor must restart the cycle by itself (empty → press ON). In the one-shot, you want a person or a sensor to start each pulse, so pin 2 stays on the button.</p>
+  </div>
+  </div>
 </section>
 
 <section id="s7805" data-menu="7805 regulator" data-icon="5V">
@@ -1815,6 +2083,7 @@
     <label class="slider">Count to <select class="fsel" id="ctN"></select></label>
   </div>
   <canvas id="c4017" width="800" height="250"></canvas>
+  <p class="hint">Not sure what pins 12, 13, 14 and 15 really do? The <a href="#s4017b" class="navlink">pin-by-pin part below</a> builds the chaser one pin at a time, with a chart for each step.</p>
   
   <h3 class="cx-h">🔌 Minimal circuit: every leg connected</h3>
   <p class="hint">The chip as it really sits (seen from above, notch at the top): each leg goes straight out to what it connects to. Hover a leg or a table row to highlight it.</p>
@@ -1822,6 +2091,102 @@
   <h3 class="cx-h">📌 CD4017 pinout and what each pin does</h3>
   <p class="hint">Tap or hover a pin (on the chip, in the schematic or in the table) to see what it does and how to wire it. Colours: red = power, grey = ground, blue = input, green = output, amber = control.</p>
   <div class="chipx" data-chip="4017"></div>
+
+  <div id="s4017b">
+  <h3 class="cx-h">🪜 Pin by pin: building the LED chaser one step at a time</h3>
+  <p class="tldr">Inside, the 4017 is a <b>counter</b> (a number from 0 to 9) and a <b>decoder</b> that lights output Q<i>number</i>. <b>Pin 14 (CLK)</b> is the <b>"next" button</b>: the count goes up by one each time its voltage <b>rises</b> past the middle. <b>Pin 15 (RST)</b> is the <b>"back to 0" button</b> (held high = stay at 0). <b>Pin 13 (INH)</b> is a <b>freeze switch</b> (high = ignore the clock). <b>Pin 12 (CO)</b> is a slow output: one pulse every 10 counts.</p>
+  <p>Step 0 covers power and the 10 outputs. Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 8 down the left, 16 to 9 down the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). Notice how scattered the outputs are: Q0 is on pin 3, Q1 on pin 2, Q2 on pin 4… The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="q4Steps"></div>
+  <div class="controls">
+    <button id="q4Clk" data-steps="1 2">👆 STEP button (pin 14)</button>
+    <span data-steps="1" class="hint">Pin 14:</span><span id="q4Cap" data-steps="1"></span>
+    <button id="q4Rst" data-steps="2">👆 RESET button (pin 15)</button>
+    <button id="q4Inh" data-steps="3">👆 FREEZE button (pin 13)</button>
+    <span data-steps="3 4 5" class="hint">555 clock:</span><span id="q4F" data-steps="3 4 5"></span>
+    <span data-steps="5" class="hint">Count to:</span><span id="q4N" data-steps="5"></span>
+    <button id="q4Pow">🔌 Power off and on</button>
+    <button id="q4Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="q4Spd"></span>
+  </div>
+  <canvas id="c4017s" width="800" height="470"></canvas>
+
+  <div class="box q4step" data-step="0">
+    <h4>Step 0 · Pins 16, 8 and the 10 outputs: power and the display</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 8 (VSS)</b> to ground and <b>pin 16 (VDD)</b> to +9 V, with a <b>100 nF</b> capacitor from pin 16 to ground right beside the chip. <i>Why:</i> the chip needs power, and the 100 nF is a small local reserve for the quick current gulps each time an output switches.</li>
+      <li>On each output (Q0 to Q9) an <b>LED</b>, anode on the pin. The cathodes of the 7 LEDs on the left side go together to <b>one 470 Ω</b> to ground, the 3 on the right side to another 470 Ω. <i>Why only one resistor for several LEDs?</i> Only one output is high at a time, so only one LED is lit and one resistor is enough. (The minimal circuit above uses one resistor for all 10: both work.)</li>
+      <li>For this test only: pins <b>13, 14 and 15 to ground</b>. Steps 1 to 3 explain each of them. <b>Never leave them unconnected:</b> a floating CMOS input picks up any nearby voltage (even your finger) and counts, resets or freezes at random.</li>
+      <li>Pin 12 (CO) stays unconnected: it's an output, and an unused output can be left alone (unlike an input).</li>
+    </ol>
+    <p><b>What happens:</b> one LED is lit and nothing moves, because nothing gives clock pulses yet. Press <b>🔌 Power off and on</b> a few times: each time, a <b>different</b> LED may light. At power-up the counter starts at a random number. That's why a real circuit sends a reset at start (step 2).</p>
+    <p><b>Why is the lit output only at about 5.8 V, not 9 V?</b> A CMOS output is weak: it behaves like 9 V behind a ~400 Ω resistor. With the LED and 470 Ω, about 8 mA flows, and 400 Ω × 8 mA = 3.2 V is lost inside the chip. That's fine for an LED, but don't ask more than ~10 mA from one output: for a relay or a bigger load, use a transistor.</p>
+  </div>
+  <div class="box q4step" data-step="1">
+    <h4>Step 1 · Pin 14 (CLK): the "next" button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Power and LEDs as in step 0. Pins 13 and 15 still to ground.</li>
+      <li>A <b>10 kΩ from pin 14 to ground</b> (a <b>pull-down</b>: it holds pin 14 at 0 V when nothing else touches it).</li>
+      <li>A <b>push button</b> from pin 14 to +9 V.</li>
+      <li>Variant: a <b>1 µF</b> capacitor from pin 14 to ground (choose "button + 1 µF").</li>
+    </ol>
+    <p><b>What happens:</b> the counter moves one step each time pin 14 <b>rises</b> above about 5.5 V (a <b>rising edge</b>). Holding the button or releasing it does nothing; only the moment it goes up counts. To count again, pin 14 must first fall back below ~3.5 V.</p>
+    <p><b>The surprise: "button alone".</b> Press a few times and compare: the status line shows how many times you pressed and how many steps the counter moved. Often it moves 2, 3 or 4 steps per press! A real button <b>bounces</b>: its metal contacts hit and spring apart a few times during the first milliseconds. You see one press; the 4017 is fast enough to see 3 rising edges.</p>
+    <p><b>The fix: the 1 µF.</b> When the contact touches, the capacitor fills almost at once. During the tiny bounce gaps it has to empty through the 10 kΩ, which takes about 10 ms, far longer than a bounce. So pin 14 stays high and there's only one clean rising edge. The two thresholds (5.5 V to count, 3.5 V to re-arm) are a built-in <b>Schmitt trigger</b>: a slow or noisy voltage still gives a single clean edge.</p>
+    <p><b>Why the pull-down?</b> Without it, pin 14 floats when the button is released and can drift up and down by itself: random counting. The 10 kΩ keeps it clearly low and lets only 0.9 mA flow when you press.</p>
+  </div>
+  <div class="box q4step" data-step="2">
+    <h4>Step 2 · Pin 15 (RST): the "back to 0" button</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 1 with the 1 µF (clean steps).</li>
+      <li>Remove the wire from pin 15 to ground. Put a <b>10 kΩ pull-down</b> from pin 15 to ground and a <b>push button</b> from pin 15 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> step a few times, then press RESET: the count jumps <b>straight to Q0</b> (it doesn't count through 9). While you hold RESET, the STEP button does nothing: reset beats the clock. Release it and counting starts again from 0.</p>
+    <p><b>Why reset is "active high":</b> on the 555, pin 4 stops the chip when it is <b>low</b>, so it's normally tied to +9 V. On the 4017 it's the opposite: pin 15 resets when it is <b>high</b>, so it's normally tied (or pulled down) to ground. Always check which way a reset works in the pinout.</p>
+    <p><b>Reset at power-up:</b> to always start at Q0 (step 0 showed a random start), put a 100 nF from pin 15 to +9 V instead of the button. At switch-on the empty capacitor briefly pulls pin 15 high, then the 10 kΩ brings it back to 0 V within about a millisecond: one automatic reset.</p>
+  </div>
+  <div class="box q4step" data-step="3">
+    <h4>Step 3 · Pin 13 (INH): the freeze switch</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Replace the STEP button with a <b>555 blinker</b> (project 9): its pin 3 goes to pin 14. Now the clock ticks by itself. (A 555 output switches cleanly: no bounce, no capacitor needed.)</li>
+      <li>Pin 15 back to ground.</li>
+      <li>Remove the wire from pin 13 to ground. Put a <b>10 kΩ pull-down</b> from pin 13 to ground and a <b>push button</b> from pin 13 to +9 V.</li>
+    </ol>
+    <p><b>What happens:</b> the LEDs chase. Hold FREEZE: pin 13 goes high and the lit LED <b>stays where it is</b>, even though the chart shows the clock still ticking. Release: it carries on from the same place (not from 0). That's the difference with RESET.</p>
+    <p><b>What is it for?</b> "Count while a condition is true": a stop button on the chaser, or a dice that only rolls while you hold a button (project 13 does it by stopping the 555 instead; INH does the same job on the 4017 side, and the 555 can keep running). INH is also called <b>ENABLE</b> (inverted: low = enabled), which is why it shows as EN on the chip drawing above.</p>
+  </div>
+  <div class="box q4step" data-step="4">
+    <h4>Step 4 · Pin 12 (CO): one pulse every 10 counts</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 3 (555 clock, pin 13 to ground, pin 15 to ground).</li>
+      <li>From pin 12: a <b>1 kΩ</b> → an <b>LED</b> → ground.</li>
+    </ol>
+    <p><b>What happens:</b> the CO LED is on during counts 0 to 4 and off during 5 to 9. On the chart, CO is a square wave <b>10 times slower</b> than the clock. It rises each time the count wraps from 9 back to 0.</p>
+    <p><b>Why it matters:</b> that rising edge is exactly what a CLK pin wants. Wire pin 12 to pin 14 of a <b>second 4017</b>: the first counts units, the second counts tens, so the pair counts to 100. This "divide by 10" also makes slow timings from a fast clock.</p>
+  </div>
+  <div class="box q4step" data-step="5">
+    <h4>Step 5 · Count to N: an output wired to pin 15</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 555 clock. Remove the wire from pin 15 to ground.</li>
+      <li>A wire from <b>pin 15</b> to the output Q<i>N</i> (for example Q6 on pin 5 to count 0 to 5, like the dice in project 13). The schematic shows this wire as two yellow labels instead of a long line across the chip.</li>
+    </ol>
+    <p><b>What happens:</b> it counts 0, 1 … N−1, then back to 0. The LED on Q<i>N</i> never lights. When the count reaches N, Q<i>N</i> goes high, which presses RESET at once, so the count drops to 0 in about 0.0000002 s. The chart shows that very short spike on pin 15, drawn wider than it really is so you can see it.</p>
+    <p><b>Why no pull-down on pin 15 now?</b> The output Q<i>N</i> holds it low (0 V) all the time except during the spike. A wire to an output is never floating. Pick "10" to see the normal 0 to 9 count: then pin 15 goes back to ground.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>Why do the inputs need pull-downs here, while the 555 used pull-ups?</b> It depends on what counts as "pressed". On the 555, pin 2 acts when it goes <b>low</b>, so it rests high (pull-up) and the button pulls it to ground. On the 4017, CLK counts on a <b>rise</b>, RST and INH act when <b>high</b>, so they rest low (pull-down) and the button pulls them to +9 V.</p>
+    <p><b>Why does a floating input matter so much on this chip?</b> A CMOS input takes almost no current (less than a millionth of a mA). That's why a pull-up or pull-down of 10 kΩ, or even 100 kΩ, is enough to hold it. But with nothing connected, the tiniest stray charge (your hand, a nearby wire) moves it across the threshold.</p>
+    <p><b>Why does the counter count the rise and not the press?</b> Counting a level ("is it high?") would count thousands of times while you hold the button. An <b>edge</b> happens once per press, which is exactly one event to count.</p>
+    <p><b>Can I clock the 4017 with the 555 at any speed?</b> Yes, from 0 up to several MHz at 9 V. Above about 25 steps per second the chase is too fast to see, and above ~50 Hz the LEDs look like they're all dimly on.</p>
+  </div>
+  </div>
 </section>
 
 <section id="s4511" data-menu="CD4511 decoder" data-icon="8">
@@ -1833,6 +2198,7 @@
   <div class="controls"><button id="d11up">➕ Count up</button><button id="d11LT">LT (lamp test)</button><button id="d11BI">BI (blank)</button><button id="d11LE">LE (latch) </button></div>
   <canvas id="c4511" width="800" height="270"></canvas>
   <p class="hint">Only for <b>common-cathode</b> displays like your SC39-11SURKWA (COM to ground). Each segment still needs its own resistor (470 Ω–1 kΩ at 5–9 V). Used in <a class="navlink" href="#p15">project 15</a>, <a class="navlink" href="#p19">project 19</a> and <a class="navlink" href="#parts">Using real parts</a>.</p>
+  <p class="hint">What do LT, BI and LE really do, and why one resistor per segment? The <a href="#s4511b" class="navlink">pin-by-pin part below</a> builds the display circuit one pin at a time, with a chart for each step.</p>
   
   <h3 class="cx-h">🔌 Minimal circuit: every leg connected</h3>
   <p class="hint">The chip as it really sits (seen from above, notch at the top): each leg goes straight out to what it connects to. Hover a leg or a table row to highlight it.</p>
@@ -1840,6 +2206,120 @@
   <h3 class="cx-h">📌 CD4511 pinout and what each pin does</h3>
   <p class="hint">Tap or hover a pin (on the chip, in the schematic or in the table) to see what it does and how to wire it. Colours: red = power, grey = ground, blue = input, green = output, amber = control.</p>
   <div class="chipx" data-chip="4511"></div>
+  <div id="s4511b">
+  <h3 class="cx-h">🪜 Pin by pin: building the display circuit one step at a time</h3>
+  <p class="tldr">Inside, the 4511 reads a <b>number</b> written on 4 input pins (<b>A = 1, B = 2, C = 4, D = 8</b>: add up the ones that are high) and pushes current into the <b>segments</b> that draw it. <b>Pin 3 (LT)</b> is a <b>"light everything" test button</b>, <b>pin 4 (BI)</b> a <b>"switch everything off" button</b> (both act when pulled <b>low</b>), and <b>pin 5 (LE)</b> is a <b>"freeze" switch</b> (high = keep showing the last number, whatever the inputs do).</p>
+  <p>Step 0 covers power, the 7 outputs and the display. Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 8 down the left, 16 to 9 down the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). Notice that the inputs are scattered too: A (the "1") is on pin 7, B on pin 1, C on pin 2, D on pin 6. The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="b11Steps"></div>
+  <div class="controls">
+    <span data-steps="1 2 3 4 5" class="hint">Input switches:</span>
+    <button id="b11D" data-steps="2 3 4 5">D (8) · pin 6</button>
+    <button id="b11C" data-steps="2 3 4 5">C (4) · pin 2</button>
+    <button id="b11B" data-steps="2 3 4 5">B (2) · pin 1</button>
+    <button id="b11A" data-steps="1 2 3 4 5">A (1) · pin 7</button>
+    <button id="b11Up" data-steps="2 3 4 5">➕ 1</button>
+    <span data-steps="1" class="hint">Pin 7:</span><span id="b11Pd" data-steps="1"></span>
+    <button id="b11Lt" data-steps="3">👆 LAMP TEST button (pin 3)</button>
+    <span data-steps="4" class="hint">Pin 4:</span><span id="b11Bm" data-steps="4"></span>
+    <button id="b11Bi" data-steps="4" data-pwm="0">👆 BLANK button (pin 4)</button>
+    <span data-steps="4" data-pwm="1"><label class="slider">Duty (BI high)<input id="b11Duty" type="range" min="0" max="100" step="1" value="30"></label></span>
+    <button id="b11Le" data-steps="5">👆 HOLD button (pin 5)</button>
+    <span data-steps="6" class="hint">555 clock:</span><span id="b11F" data-steps="6"></span>
+    <button id="b11Pow">🔌 Power off and on</button>
+    <button id="b11Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="b11Spd"></span>
+  </div>
+  <canvas id="c4511s" width="800" height="470"></canvas>
+
+  <div class="box q11step" data-step="0">
+    <h4>Step 0 · Pins 16, 8 and the 7 outputs: power and the display</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 8 (VSS)</b> to ground and <b>pin 16 (VDD)</b> to +9 V, with a <b>100 nF</b> capacitor from pin 16 to ground right beside the chip. <i>Why:</i> the chip needs power, and the 100 nF is a small local reserve for the current gulps when several segments switch on at once.</li>
+      <li>The display (SC39-11SURKWA, <b>common cathode</b>): its two <b>COM</b> pins (3 and 8) to ground. <i>Why:</i> every segment is an LED whose cathode is on COM; the 4511 pushes current into the anodes, and it comes back through COM.</li>
+      <li>From each output (pins 9 to 15) a <b>1 kΩ</b> resistor to its segment: pin 13 → a, 12 → b, 11 → c, 10 → d, 9 → e, 15 → f, 14 → g. <i>Why:</i> an LED alone would take as much current as the output can give; the 1 kΩ limits each segment to about 6 mA.</li>
+      <li>For this test only: <b>LT (pin 3) and BI (pin 4) to +9 V</b>, <b>LE (pin 5) and the 4 inputs (pins 7, 1, 2, 6) to ground</b>. <i>Why:</i> they are all CMOS inputs and must never float; steps 1 to 5 explain each of them.</li>
+    </ol>
+    <p><b>What happens:</b> the inputs are all 0 V, so the number is 0000 = <b>0</b>: the display shows "0" (segments a, b, c, d, e, f; g stays off). Each lit output sits at about 8.1 V: the output transistor loses about 0.9 V. Then the 1 kΩ drops 6.2 V and the red LED 1.9 V.</p>
+    <p><b>Why one resistor PER segment?</b> On the 4017 chaser, one shared resistor was enough because only one LED was ever on. Here several segments are on together: a "1" lights 2 segments, an "8" lights 7. With one shared resistor in the COM wire, the same ~6 mA would be split between all the lit segments: a "1" would be bright and an "8" very dim. With one resistor each, every segment gets its own 6 mA, whatever the digit. (Water analogy: one tap per nozzle instead of one tap for the whole fountain.)</p>
+    <p><b>How much current in total?</b> About 6 mA per lit segment: 37 mA for a "0", 43 mA for an "8". That's why the 4511 has strong output transistors (up to ~25 mA each), unlike the 4017's weak outputs.</p>
+  </div>
+  <div class="box q11step" data-step="1">
+    <h4>Step 1 · Pin 7 (A): the "1" bit</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 0. Remove the wire from pin 7 to ground.</li>
+      <li>A <b>10 kΩ from pin 7 to ground</b> (a <b>pull-down</b>). <i>Why:</i> it holds pin 7 at 0 V when the switch is open.</li>
+      <li>A <b>switch</b> from pin 7 to +9 V. <i>Why:</i> closed, it lifts pin 7 to 9 V = a "1".</li>
+    </ol>
+    <p><b>What happens:</b> switch open: 0 V on pin 7, the number is 0, the display shows "0". Switch closed: 9 V on pin 7, the number is 1, the display shows "1" (only b and c). The chip reads a "1" when the input is above about half the supply (4.5 V).</p>
+    <p><b>Try "no pull-down":</b> open the switch. Pin 7 is now <b>floating</b>: connected to nothing. A CMOS input takes almost no current, so its voltage stays wherever the last charge left it, then drifts with any stray charge or the 50 Hz hum of the mains wiring nearby. Watch the chart: the voltage wanders, and every time it crosses 4.5 V the display flips between 0 and 1 by itself.</p>
+    <p><b>Why 10 kΩ?</b> Big enough that the closed switch wastes only 0.9 mA (9 V ÷ 10 kΩ), small enough to hold the input firmly at 0 V against stray charges. The switch "wins" over the pull-down because it connects pin 7 straight to +9 V with almost no resistance.</p>
+  </div>
+  <div class="box q11step" data-step="2">
+    <h4>Step 2 · Pins 1, 2 and 6 (B, C, D): the full number</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 1 (with the pull-down).</li>
+      <li>The same thing on <b>pin 1 (B)</b>, <b>pin 2 (C)</b> and <b>pin 6 (D)</b>: each one a 10 kΩ to ground and a switch to +9 V. <i>Why:</i> same reason as pin 7: never let an input float.</li>
+    </ol>
+    <p><b>What happens:</b> each input has a <b>weight</b>: A = 1, B = 2, C = 4, D = 8. The number is the sum of the weights of the switches that are on. C + A = 4 + 1 = <b>5</b>; D + A = 8 + 1 = <b>9</b>. Use ➕ 1 to walk through all 16 combinations.</p>
+    <p><b>Why does the display go dark from 10 to 15?</b> Four bits can count to 15, but one digit only goes to 9. This "binary only up to 9" code is called <b>BCD</b> (binary-coded decimal), and the 4511 shows nothing for 1010 to 1111 instead of drawing a strange shape. A BCD counter like the CD4518 never sends them: it goes from 9 back to 0.</p>
+    <p><b>Why binary?</b> 4 wires are enough for 10 digits (instead of 10 wires, one per digit, like the 4017). The 4511's logic gates work out which segments each number needs: a hard-wired lookup table.</p>
+  </div>
+  <div class="box q11step" data-step="3">
+    <h4>Step 3 · Pin 3 (LT): lamp test</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 4 input switches of step 2 (the schematic draws them as short wires to +9 V or ground, to save room).</li>
+      <li>Remove the wire from pin 3 to +9 V. Put a <b>10 kΩ pull-up</b> from pin 3 to +9 V and a <b>push button</b> from pin 3 to ground.</li>
+    </ol>
+    <p><b>What happens:</b> press LAMP TEST: <b>all 7 segments light</b> ("8"), whatever the inputs, even a blank 10–15. Release it: back to the number. It's a quick wiring check: a segment that stays dark during the test has a bad resistor, a wrong pin or a broken LED.</p>
+    <p><b>"Active low":</b> LT does its job when it is <b>low</b> (0 V). In datasheets that's shown by a bar over its name. Normal use = high = do nothing. So it rests <b>high</b> through a <b>pull-up</b> (10 kΩ to +9 V), and the button pulls it to ground. It's the mirror image of step 1: there the pin rested low and the switch pulled it up.</p>
+    <p><b>Why a pull-up and not just a wire to +9 V?</b> If pin 3 were wired straight to +9 V, pressing the button would short +9 V to ground. The 10 kΩ lets the button win while only 0.9 mA flows.</p>
+  </div>
+  <div class="box q11step" data-step="4">
+    <h4>Step 4 · Pin 4 (BI): blanking, and dimming with PWM</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 3, but pin 3 back to +9 V (no lamp test).</li>
+      <li>Remove the wire from pin 4 to +9 V. Put a <b>10 kΩ pull-up</b> from pin 4 to +9 V and a <b>push button</b> from pin 4 to ground. <i>Why:</i> BI is active low too, so same circuit as LT.</li>
+      <li>Variant "555 PWM": no button, no pull-up: the output (pin 3) of a <b>555</b> running at about 200 Hz goes to pin 4. <i>Why:</i> a 555 output is always either high or low, so the pin never floats.</li>
+    </ol>
+    <p><b>What happens:</b> hold BLANK: the display goes <b>completely dark</b>. But the 4511 still knows the number: release it and the digit comes back. In the PWM variant, BI switches on and off 200 times per second. Your eye can't follow, so it sees the <b>average</b>: at 30 % duty the display gives about 30 % of the light (the eye even finds it a little brighter than that) and uses about 30 % of the current. Move the slider and watch the zoomed BI square wave and the average current.</p>
+    <p><b>Why not dim with a bigger resistor?</b> You'd need to swap 7 resistors at once. One PWM signal on one pin dims all the segments together, keeps the colour the same, and can be changed with a pot on the 555 (or later by an Arduino). That's how most LED displays, phone screens and LED strips dim.</p>
+  </div>
+  <div class="box q11step" data-step="5">
+    <h4>Step 5 · Pin 5 (LE): freeze the digit</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 4 input switches. Pins 3 and 4 back to +9 V.</li>
+      <li>Remove the wire from pin 5 to ground. Put a <b>10 kΩ pull-down</b> from pin 5 to ground and a <b>push button</b> from pin 5 to +9 V. <i>Why:</i> LE is active high, so it rests low like the inputs.</li>
+    </ol>
+    <p><b>What happens:</b> LE low (button released): the display <b>follows</b> the switches. Hold HOLD (LE high) and change the switches: the display <b>stays frozen</b> on the number it had at the moment you pressed. Release: it jumps to the current number. Inside, a 4-bit <b>latch</b> (a tiny memory) sits between the input pins and the decoder: LE low = the door is open, LE high = the door is shut and the memory keeps the last number.</p>
+    <p><b>What is it for?</b> To show a steady reading while the counter keeps counting behind: a stopwatch "lap" button, or a frequency meter that counts for 1 second and then shows the result while it counts again. It is also the key to <b>multiplexing</b>: several 4511s share the same 4 input wires, and each one grabs its own number when its LE is pulsed.</p>
+    <p><b>Watch out:</b> press 🔌 Power off and on while holding HOLD: the latch wakes up with a random number (sometimes 10–15, so blank). Like the 4017's counter, a memory chip doesn't know what it held before the power cut.</p>
+  </div>
+  <div class="box q11step" data-step="6">
+    <h4>Step 6 · The real use: a CD4518 counter drives the inputs</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 0 (power, resistors, display, LT and BI to +9 V, LE to ground). Remove the 4 switches and their pull-downs.</li>
+      <li>A <b>CD4518</b> BCD counter (one half of it): <b>Q1 → A (pin 7)</b>, <b>Q2 → B (pin 1)</b>, <b>Q3 → C (pin 2)</b>, <b>Q4 → D (pin 6)</b>. Its EN to +9 V, its RESET to ground. <i>Why no pull-downs now?</i> The counter outputs are always high or low: the inputs never float.</li>
+      <li>A <b>555 blinker</b> (project 9) on the 4518's CLK. <i>Why:</i> it gives one clean rising edge per tick.</li>
+    </ol>
+    <p><b>What happens:</b> the display counts 0, 1, 2 … 9, 0, 1 … one step per clock tick. On the chart, Q1 changes at every tick, Q2 every 2 ticks, Q3 every 4: the binary pattern of the count. Q4 is high only for 8 and 9, and after 1001 (9) the 4518 jumps straight back to 0000.</p>
+    <p><b>Why this pair?</b> The 4518 counts in BCD and the 4511 shows BCD: no glue logic. It is one digit of <a class="navlink" href="#p19">project 19 (counter 00–99)</a>: the second half of the 4518 and a second 4511 make the tens.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>Why can the 4511 drive LEDs directly when the 4017 struggles?</b> Its 7 outputs have real NPN transistors (emitter followers) that can <b>push</b> up to ~25 mA each. They can't <b>pull</b> current in, though: that's why it only works with <b>common-cathode</b> displays. For a common-anode display you'd need a different chip (the CD4543 has a pin that turns its outputs upside down).</p>
+    <p><b>Why do LT and BI use pull-ups while LE and the inputs use pull-downs?</b> A resistor holds a pin at its "do nothing" level, and the button pushes it to the "act" level. LT and BI act when <b>low</b>, so they rest high. LE and the inputs act when <b>high</b>, so they rest low.</p>
+    <p><b>Which wins, LT, BI or LE?</b> LT beats everything (a lamp test must light every segment). Then BI blanks. LE only decides which number is kept in memory: it doesn't light or blank anything by itself.</p>
+    <p><b>Could I use 470 Ω instead of 1 kΩ?</b> Yes: about 14 mA per segment, brighter, but 95 mA in total for an "8", and the chip gets warm. At 9 V, 1 kΩ is a good balance; at 5 V, use 470 Ω for the same brightness.</p>
+  </div>
+  </div>
 </section>
 
 <section id="s4518" data-menu="CD4518 counter" data-icon="99">
@@ -3107,6 +3587,7 @@ void loop() {
 </main>
 </div>
 
+<script src="js/core.js"></script>
 <script src="js/resistor.js"></script>
 <script src="js/capacitor.js"></script>
 <script src="js/diode.js"></script>

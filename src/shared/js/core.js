@@ -22,7 +22,10 @@ function sectionMenu(menuId,opts={}){const menu=document.getElementById(menuId);
   function select(id){if(!ids.includes(id))return false;ids.forEach(k=>{document.getElementById(k).hidden=k!==id;});
     links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));const act=links[ids.indexOf(id)];
     if(window.innerWidth<820)menu.scrollLeft=act.offsetLeft-menu.clientWidth/2+act.clientWidth/2;if(opts.onSelect)opts.onSelect(id);return true;}
-  function fromHash(){if(!select(location.hash.slice(1))&&!links.some(a=>a.classList.contains('active')))select(opts.first||ids[0]);}
+  function fromHash(){const h=location.hash.slice(1),el=h&&!ids.includes(h)&&document.getElementById(h),   // an id inside a section: open that section
+    sec=el&&ids.find(k=>document.getElementById(k).contains(el));
+  if(sec){select(sec);el.scrollIntoView();return;}
+  if(!select(h)&&!links.some(a=>a.classList.contains('active')))select(opts.first||ids[0]);}
   ids.forEach((id,i)=>{const d=document.createElement('div');d.className='qnav';
     d.innerHTML=(i>0?`<a class="navlink" href="#${ids[i-1]}">← ${label(links[i-1])}</a>`:'<span></span>')+(i<ids.length-1?`<a class="navlink" href="#${ids[i+1]}">${label(links[i+1])} →</a>`:'');
     document.getElementById(id).appendChild(d);});

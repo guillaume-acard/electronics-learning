@@ -1,0 +1,128 @@
+<section id="covolt" data-menu="Voltage = height" data-icon="⛰" data-group="The big ideas">
+  <h2><span class="num">#</span>Voltage is a height above ground</h2>
+  <p class="tldr">A voltage is always measured <b>between two points</b>. On a schematic, "pin 7 is at 2 V" means "2 V higher than <b>ground</b>", the 0 V reference. Think of it as a <b>height</b>. <b>Every point of one wire is at the same height.</b> Voltage only changes <b>across parts</b>, where the "water" falls down a step.</p>
+  <p><b>Water picture:</b> the battery is a pump that lifts water 9 m up. The water then flows down through the parts back to the ground. A wire is a flat pipe: no fall, so the same height all along. A resistor is a steep slide. An LED is a fixed 2 m step. Whatever the path, the falls always add up to the 9 m the pump lifted.</p>
+  <div class="controls">
+    <span class="hint">Switch (or a chip's transistor):</span><span id="coVsw"></span>
+    <span class="hint">Resistor:</span><span id="coVr"></span>
+  </div>
+  <canvas id="coVolt" width="800" height="330"></canvas>
+  <p class="hint">The yellow probe walks around the loop. On the right, the same walk as a height profile: <b>flat on wires, a drop across each part</b>. Wires of the same colour are the same "node": one single voltage.</p>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"So the voltage goes in the direction of the wire connected to ground? And all the other wires along the way get the same value?"</b> Almost. Current flows from + towards ground, and the height (voltage) goes <b>down</b> on the way. But it doesn't fall along a wire: it falls only across parts. Every wire, and everything touching it, has <b>one</b> value. That's why the chip pages call it a "node": pin 2, pin 6 and the top of the capacitor in the 555 blinker are one node, so they always show the same voltage.</p>
+    <p><b>"The LED on the 555's pin 7 is lit, but pin 7 is at 0.1 V. With 9 V in and 2 V used by the LED, shouldn't there be 5 V left?"</b> Choose "closed" above, that's exactly that circuit. The drops share out the 9 V: about 6.9 V on the resistor, 2 V on the LED, 0.1 V on the closed switch (pin 7's transistor). Nothing is "left over": the resistor takes whatever the others don't. Pin 7 is measured from ground, so it shows only the last small step: 0.1 V. Now choose "open": no current, so the resistor drops nothing and the open switch takes almost the whole push.</p>
+    <p><b>Why does the resistor take "the rest"?</b> An LED and a closed switch have an almost fixed drop. A resistor's drop is V = R × I: the current settles exactly where the resistor's drop fills the gap. That's how a resistor sets an LED's current: (9 − 2 − 0.1) ÷ 470 Ω ≈ 15 mA.</p>
+  </div>
+</section>
+
+<section id="copath" data-menu="Current needs a loop" data-icon="↻">
+  <h2><span class="num">#</span>Current needs a loop, and takes every open path</h2>
+  <p class="tldr">Current only flows around a <b>closed loop</b> from + back to −. When there are several paths, it splits, and most of it goes through the <b>easiest</b> one. A chip <b>input</b> is a path that is almost closed: it takes practically nothing.</p>
+  <p>Here is the classic <b>pull-up + button</b> on a chip input (like the 555's RESET, pin 4). Hold the button and watch where the current goes.</p>
+  <div class="controls">
+    <button id="coPbtn">👆 Hold the button</button>
+    <span class="hint">Between +9 V and the input:</span><span id="coPr"></span>
+  </div>
+  <canvas id="coPath" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"When I press the button, the 9 V current goes into the resistor and through the button to ground, without going into the pin?"</b> Yes. The current goes +9 V → 10 kΩ → button → ground: 9 V ÷ 10 kΩ = 0.9 mA. The pin takes almost nothing, but it <b>sees</b> the voltage of its node, and that node is now tied to ground by the button: 0 V. The pin reacts to the voltage, not to a current flowing into it.</p>
+    <p><b>"Why does pin 4 need a 10 kΩ resistor and pin 8 doesn't?"</b> Choose "a plain wire" and press: the button now joins +9 V straight to ground with nothing to slow the flow. That's a <b>short circuit</b>: amps flow, the battery heats and the wire or button can burn. The 10 kΩ is there for the moment the button is pressed. Pin 8 is different: it's the chip's power input, and the chip itself is the load that limits its current (a few mA). Nothing ever shorts it to ground.</p>
+    <p><b>Why 10 kΩ and not 100 Ω?</b> With 100 Ω, pressing the button wastes 90 mA, a lot from a 9 V battery. With 10 kΩ it's only 0.9 mA, and it's still plenty to hold the input high, because the input takes almost nothing.</p>
+  </div>
+</section>
+
+<section id="coload" data-menu="The load sets the current" data-icon="🔋">
+  <h2><span class="num">#</span>The battery gives the voltage; the load decides the current</h2>
+  <p class="tldr">A 9 V battery doesn't push a fixed number of mA. It holds (about) 9 V, and each part connected to it <b>takes</b> the current it needs: I = V ÷ R for a resistor, a few mA for a chip, hundreds for a motor. <b>Currents add up</b>: the battery gives the total.</p>
+  <p><b>Water picture:</b> a water tower. Its height (pressure) is fixed. How much water leaves it depends on how many taps are open, and how wide.</p>
+  <div class="controls" id="coLoads"></div>
+  <canvas id="coLoad" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"How much mA does a standard 9 V battery give?"</b> As much as the circuit asks, up to a limit. A 9 V alkaline battery holds about <b>500 mAh</b> (500 mA for 1 hour, or 5 mA for 100 hours). It's happy below ~50 mA. Above ~100 mA its voltage sags (its <b>internal resistance</b> is about 1.5 Ω) and it empties fast. For motors, use AA cells or a mains adapter. Turn on the motor above to see both effects.</p>
+    <p><b>"How do I calculate the mA into pin 8?"</b> Add up everything that flows out of the chip. The 555's own circuits use ~5 mA (the datasheet's "supply current"). Then add what its outputs give: pin 3 → 470 Ω → LED: (7.3 − 2) ÷ 470 ≈ 11 mA. Add the timing resistors (9 V ÷ 48 kΩ ≈ 0.2 mA). Pin 8 ≈ 5 + 11 + 0.2 ≈ 16 mA. Everything that goes in through pin 8 comes out through pin 1 (ground) or an output.</p>
+    <p><b>How long will it last?</b> Hours ≈ capacity ÷ current: 500 mAh ÷ 16 mA ≈ 30 hours of blinking.</p>
+  </div>
+</section>
+
+<section id="coio" data-menu="Inputs listen, outputs push" data-icon="⇄">
+  <h2><span class="num">#</span>Inputs listen, outputs push</h2>
+  <p class="tldr">A chip <b>input</b> is like a voltmeter: it only <b>looks</b> at the voltage of its node (above or below a mark?) and takes almost no current. An <b>output</b> is a small pump: it pushes its node to 0 V or to the supply and gives current to what's connected. Never leave an input <b>floating</b> (connected to nothing).</p>
+  <p><b>Water picture:</b> an input is a pressure gauge on the pipe: it reads, nothing flows into it. An output is a tap fed by the chip.</p>
+  <div class="controls">
+    <span class="hint">The input is connected to:</span><span id="coIn"></span>
+    <button id="coHand">✋ Hold your hand near it</button>
+  </div>
+  <canvas id="coIO" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Which pins are inputs and which are outputs?"</b> The pinout tells you. On the 555: pins 2, 4, 5, 6 are inputs (they watch voltages); pin 3 is the output (it pushes current); pin 7 is a special output that can only pull down (a drain); pins 1 and 8 are power. On the 4017: 13, 14, 15 are inputs; Q0–Q9 and CO are outputs.</p>
+    <p><b>Why does a floating input go crazy?</b> It takes almost no current, so even a tiny stray charge (your hand, the 50 Hz of the house wiring, the next wire) is enough to move its voltage. A 10 kΩ pull-up or pull-down is a gentle "default": strong enough to beat stray charges, weak enough that a button or an output can still overrule it.</p>
+    <p><b>Pull-up or pull-down?</b> Pick the resting state you want. If the pin acts when it goes <b>low</b> (555 pin 2, pin 4), rest it high with a pull-up and press it to ground. If it acts when <b>high</b> (4017 clock, reset), rest it low with a pull-down and press it to +.</p>
+  </div>
+</section>
+
+<section id="cocap" data-menu="Capacitors take time" data-icon="⏳">
+  <h2><span class="num">#</span>A capacitor takes time to fill</h2>
+  <p class="tldr">A capacitor is a small <b>tank</b>. Filled through a resistor (a narrow pipe), its voltage rises <b>quickly at first, then slower and slower</b>, because the fuller it gets, the less push is left to fill it. After R × C seconds it's at 63 %, after 5 × R × C it's practically full. That's how every timer on this site measures time.</p>
+  <div class="controls">
+    <span class="hint">Switch:</span><span id="coCsw"></span>
+    <span class="hint">R:</span><span id="coCr"></span>
+  </div>
+  <canvas id="coCap" width="800" height="320"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"In the 555's step 4, pin 6's voltage grows slowly. Is it the time the capacitor fills? So while it's filling, not all the voltage goes to pin 6: some goes to the capacitor?"</b> Very close. Pin 6 <b>is</b> the top of the capacitor (same node), so pin 6 shows the capacitor's voltage. The 9 V is shared between the <b>resistor</b> and the <b>capacitor</b>: at the start the empty capacitor has 0 V and the resistor takes all 9 V (big current, fast filling). As the capacitor fills, it takes more of the 9 V and the resistor less, so the current and the filling slow down. Look at the bar above: the two always add up to 9 V.</p>
+    <p><b>Why does a bigger R or C make it slower?</b> Bigger R = narrower pipe (less flow). Bigger C = bigger tank (more water to fill). Time ∝ R × C: 10 kΩ × 100 µF = 1 s.</p>
+  </div>
+</section>
+
+<section id="cothr" data-menu="Thresholds and edges" data-icon="⎍">
+  <h2><span class="num">#</span>Digital: above or below a mark</h2>
+  <p class="tldr">A digital input only asks one question: <b>is the voltage above or below a mark?</b> The 555 has marks at ⅓ and ⅔ of the supply; a CMOS chip's mark is around half. A slow or noisy voltage close to a single mark makes the answer <b>flicker</b>. The fix is <b>two marks</b> (a <b>Schmitt trigger</b>): turn ON above the high one, OFF only below the low one.</p>
+  <p>Many inputs react to an <b>edge</b> (the moment the answer changes) rather than to the level: a counter's clock moves once per <b>rising edge</b>. So a flickering answer means extra counts.</p>
+  <div class="controls">
+    <span class="hint">Marks:</span><span id="coTm"></span>
+    <span class="hint">Noise:</span><span id="coTn"></span>
+  </div>
+  <canvas id="coThr" width="800" height="320"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Why does the 555's output stay ON after I release pin 2?"</b> Because the chip holds a <b>memory</b> (a flip-flop). The marks only say when to <b>change</b> it: below ⅓ on pin 2 = set ON, above ⅔ on pin 6 = set OFF. In between, nothing happens and the memory keeps its state. That's also what makes two marks work: the zone between them is "keep what you had".</p>
+    <p><b>Where else is this?</b> A push button's bounce (CD4017 step 1), a light sensor at dusk, a guitar signal into a fuzz: everywhere a slow or noisy voltage must become a clean on/off.</p>
+  </div>
+</section>
+
+<section id="codec" data-menu="The 100 nF by each chip" data-icon="⚡">
+  <h2><span class="num">#</span>Why every chip gets a 100 nF capacitor</h2>
+  <p class="tldr">Each time a chip's output switches, the chip gulps a burst of current for a few millionths of a second. The supply wires are long and slow to react, so the voltage at the chip <b>dips</b>, and a dip can confuse the chip (a false reset, a wrong count). A <b>100 nF capacitor right beside the power pins</b> is a tiny local tank that feeds those bursts at once.</p>
+  <p><b>Water picture:</b> a house at the end of a long thin pipe. When someone opens a tap suddenly, the pressure in the house drops. A small water tank in the house covers the sudden demand while the long pipe catches up.</p>
+  <div class="controls">
+    <span class="hint">Beside the chip:</span><span id="coDc"></span>
+  </div>
+  <canvas id="coDec" width="800" height="300"></canvas>
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>"Does pin 5 of the 555 also need a capacitor to ground?"</b> Not for power: that 10 nF does a different job. Pin 5 is the inside ⅔ mark itself. The capacitor keeps the mark steady against the same supply dips and noise. Without it, the mark wobbles and the timing jitters (555 step 6 shows it). It's good practice in every 555 circuit, even when the timing doesn't matter.</p>
+    <p><b>Why "right beside" the chip?</b> The burst must come from close by. A capacitor at the other end of the breadboard is behind the same long wires as the battery.</p>
+  </div>
+</section>
+
+<section id="corecap" data-menu="Rules of thumb" data-icon="✓">
+  <h2><span class="num">#</span>Rules of thumb</h2>
+  <p class="tldr">The ideas above in one list, to check a circuit before you build it.</p>
+  <ol>
+    <li><b>Voltage is between two points.</b> A voltage at a pin means "from ground". Every point of one wire is at the same voltage.</li>
+    <li><b>The drops around a loop add up to the supply.</b> Fixed drops (LED ≈ 2 V, diode ≈ 0.7 V, closed transistor ≈ 0.1 V) take their share; the resistor takes the rest.</li>
+    <li><b>Current needs a closed loop.</b> No loop, no current, no light. A wire straight from + to − is a short circuit: always have a part that limits the current.</li>
+    <li><b>The load decides the current.</b> Add up every branch: that's what the battery (or a chip's pin 8) delivers.</li>
+    <li><b>Inputs look, outputs push.</b> Inputs take almost no current and must never float: give them a pull-up or pull-down, a wire, or an output.</li>
+    <li><b>An output is a small pump.</b> A few mA (CMOS) to ~200 mA (555 pin 3). For more, use a transistor.</li>
+    <li><b>Capacitors take time:</b> R × C seconds to reach 63 %, ~5 × R × C to be full.</li>
+    <li><b>Digital = above or below a mark.</b> Noisy or slow signals need two marks (Schmitt) or a debounce capacitor.</li>
+    <li><b>Every chip: 100 nF</b> between its power pins, right beside it.</li>
+  </ol>
+  <p>Next: the <a class="navlink" href="#formulas">formulas</a> put numbers on all of this, and the <a class="navlink" href="#resistor">component pages</a> look at each part in detail.</p>
+</section>

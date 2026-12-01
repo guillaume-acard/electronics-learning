@@ -7,5 +7,120 @@
   <div class="controls"><button id="d11up">➕ Count up</button><button id="d11LT">LT (lamp test)</button><button id="d11BI">BI (blank)</button><button id="d11LE">LE (latch) </button></div>
   <canvas id="c4511" width="800" height="270"></canvas>
   <p class="hint">Only for <b>common-cathode</b> displays like your SC39-11SURKWA (COM to ground). Each segment still needs its own resistor (470 Ω–1 kΩ at 5–9 V). Used in <a class="navlink" href="#p15">project 15</a>, <a class="navlink" href="#p19">project 19</a> and <a class="navlink" href="#parts">Using real parts</a>.</p>
+  <p class="hint">What do LT, BI and LE really do, and why one resistor per segment? The <a href="#s4511b" class="navlink">pin-by-pin part below</a> builds the display circuit one pin at a time, with a chart for each step.</p>
   <x-chip-widgets chip="4511" name="CD4511"/>
+  <div id="s4511b">
+  <h3 class="cx-h">🪜 Pin by pin: building the display circuit one step at a time</h3>
+  <p class="tldr">Inside, the 4511 reads a <b>number</b> written on 4 input pins (<b>A = 1, B = 2, C = 4, D = 8</b>: add up the ones that are high) and pushes current into the <b>segments</b> that draw it. <b>Pin 3 (LT)</b> is a <b>"light everything" test button</b>, <b>pin 4 (BI)</b> a <b>"switch everything off" button</b> (both act when pulled <b>low</b>), and <b>pin 5 (LE)</b> is a <b>"freeze" switch</b> (high = keep showing the last number, whatever the inputs do).</p>
+  <p>Step 0 covers power, the 7 outputs and the display. Then we add one pin per step. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 8 down the left, 16 to 9 down the right), shows the live voltage on each leg and colours the wires by voltage (grey = 0 V, red = 9 V). Notice that the inputs are scattered too: A (the "1") is on pin 7, B on pin 1, C on pin 2, D on pin 6. The chart shows the last 6 seconds (newest on the right).</p>
+  <div class="controls" id="b11Steps"></div>
+  <div class="controls">
+    <span data-steps="1 2 3 4 5" class="hint">Input switches:</span>
+    <button id="b11D" data-steps="2 3 4 5">D (8) · pin 6</button>
+    <button id="b11C" data-steps="2 3 4 5">C (4) · pin 2</button>
+    <button id="b11B" data-steps="2 3 4 5">B (2) · pin 1</button>
+    <button id="b11A" data-steps="1 2 3 4 5">A (1) · pin 7</button>
+    <button id="b11Up" data-steps="2 3 4 5">➕ 1</button>
+    <span data-steps="1" class="hint">Pin 7:</span><span id="b11Pd" data-steps="1"></span>
+    <button id="b11Lt" data-steps="3">👆 LAMP TEST button (pin 3)</button>
+    <span data-steps="4" class="hint">Pin 4:</span><span id="b11Bm" data-steps="4"></span>
+    <button id="b11Bi" data-steps="4" data-pwm="0">👆 BLANK button (pin 4)</button>
+    <span data-steps="4" data-pwm="1"><x-slider id="b11Duty" min="0" max="100" step="1" value="30">Duty (BI high)</x-slider></span>
+    <button id="b11Le" data-steps="5">👆 HOLD button (pin 5)</button>
+    <span data-steps="6" class="hint">555 clock:</span><span id="b11F" data-steps="6"></span>
+    <button id="b11Pow">🔌 Power off and on</button>
+    <button id="b11Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="b11Spd"></span>
+  </div>
+  <canvas id="c4511s" width="800" height="470"></canvas>
+
+  <div class="box q11step" data-step="0">
+    <h4>Step 0 · Pins 16, 8 and the 7 outputs: power and the display</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 8 (VSS)</b> to ground and <b>pin 16 (VDD)</b> to +9 V, with a <b>100 nF</b> capacitor from pin 16 to ground right beside the chip. <i>Why:</i> the chip needs power, and the 100 nF is a small local reserve for the current gulps when several segments switch on at once.</li>
+      <li>The display (SC39-11SURKWA, <b>common cathode</b>): its two <b>COM</b> pins (3 and 8) to ground. <i>Why:</i> every segment is an LED whose cathode is on COM; the 4511 pushes current into the anodes, and it comes back through COM.</li>
+      <li>From each output (pins 9 to 15) a <b>1 kΩ</b> resistor to its segment: pin 13 → a, 12 → b, 11 → c, 10 → d, 9 → e, 15 → f, 14 → g. <i>Why:</i> an LED alone would take as much current as the output can give; the 1 kΩ limits each segment to about 6 mA.</li>
+      <li>For this test only: <b>LT (pin 3) and BI (pin 4) to +9 V</b>, <b>LE (pin 5) and the 4 inputs (pins 7, 1, 2, 6) to ground</b>. <i>Why:</i> they are all CMOS inputs and must never float; steps 1 to 5 explain each of them.</li>
+    </ol>
+    <p><b>What happens:</b> the inputs are all 0 V, so the number is 0000 = <b>0</b>: the display shows "0" (segments a, b, c, d, e, f; g stays off). Each lit output sits at about 8.1 V: the output transistor loses about 0.9 V. Then the 1 kΩ drops 6.2 V and the red LED 1.9 V.</p>
+    <p><b>Why one resistor PER segment?</b> On the 4017 chaser, one shared resistor was enough because only one LED was ever on. Here several segments are on together: a "1" lights 2 segments, an "8" lights 7. With one shared resistor in the COM wire, the same ~6 mA would be split between all the lit segments: a "1" would be bright and an "8" very dim. With one resistor each, every segment gets its own 6 mA, whatever the digit. (Water analogy: one tap per nozzle instead of one tap for the whole fountain.)</p>
+    <p><b>How much current in total?</b> About 6 mA per lit segment: 37 mA for a "0", 43 mA for an "8". That's why the 4511 has strong output transistors (up to ~25 mA each), unlike the 4017's weak outputs.</p>
+  </div>
+  <div class="box q11step" data-step="1">
+    <h4>Step 1 · Pin 7 (A): the "1" bit</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 0. Remove the wire from pin 7 to ground.</li>
+      <li>A <b>10 kΩ from pin 7 to ground</b> (a <b>pull-down</b>). <i>Why:</i> it holds pin 7 at 0 V when the switch is open.</li>
+      <li>A <b>switch</b> from pin 7 to +9 V. <i>Why:</i> closed, it lifts pin 7 to 9 V = a "1".</li>
+    </ol>
+    <p><b>What happens:</b> switch open: 0 V on pin 7, the number is 0, the display shows "0". Switch closed: 9 V on pin 7, the number is 1, the display shows "1" (only b and c). The chip reads a "1" when the input is above about half the supply (4.5 V).</p>
+    <p><b>Try "no pull-down":</b> open the switch. Pin 7 is now <b>floating</b>: connected to nothing. A CMOS input takes almost no current, so its voltage stays wherever the last charge left it, then drifts with any stray charge or the 50 Hz hum of the mains wiring nearby. Watch the chart: the voltage wanders, and every time it crosses 4.5 V the display flips between 0 and 1 by itself.</p>
+    <p><b>Why 10 kΩ?</b> Big enough that the closed switch wastes only 0.9 mA (9 V ÷ 10 kΩ), small enough to hold the input firmly at 0 V against stray charges. The switch "wins" over the pull-down because it connects pin 7 straight to +9 V with almost no resistance.</p>
+  </div>
+  <div class="box q11step" data-step="2">
+    <h4>Step 2 · Pins 1, 2 and 6 (B, C, D): the full number</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 1 (with the pull-down).</li>
+      <li>The same thing on <b>pin 1 (B)</b>, <b>pin 2 (C)</b> and <b>pin 6 (D)</b>: each one a 10 kΩ to ground and a switch to +9 V. <i>Why:</i> same reason as pin 7: never let an input float.</li>
+    </ol>
+    <p><b>What happens:</b> each input has a <b>weight</b>: A = 1, B = 2, C = 4, D = 8. The number is the sum of the weights of the switches that are on. C + A = 4 + 1 = <b>5</b>; D + A = 8 + 1 = <b>9</b>. Use ➕ 1 to walk through all 16 combinations.</p>
+    <p><b>Why does the display go dark from 10 to 15?</b> Four bits can count to 15, but one digit only goes to 9. This "binary only up to 9" code is called <b>BCD</b> (binary-coded decimal), and the 4511 shows nothing for 1010 to 1111 instead of drawing a strange shape. A BCD counter like the CD4518 never sends them: it goes from 9 back to 0.</p>
+    <p><b>Why binary?</b> 4 wires are enough for 10 digits (instead of 10 wires, one per digit, like the 4017). The 4511's logic gates work out which segments each number needs: a hard-wired lookup table.</p>
+  </div>
+  <div class="box q11step" data-step="3">
+    <h4>Step 3 · Pin 3 (LT): lamp test</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 4 input switches of step 2 (the schematic draws them as short wires to +9 V or ground, to save room).</li>
+      <li>Remove the wire from pin 3 to +9 V. Put a <b>10 kΩ pull-up</b> from pin 3 to +9 V and a <b>push button</b> from pin 3 to ground.</li>
+    </ol>
+    <p><b>What happens:</b> press LAMP TEST: <b>all 7 segments light</b> ("8"), whatever the inputs, even a blank 10–15. Release it: back to the number. It's a quick wiring check: a segment that stays dark during the test has a bad resistor, a wrong pin or a broken LED.</p>
+    <p><b>"Active low":</b> LT does its job when it is <b>low</b> (0 V). In datasheets that's shown by a bar over its name. Normal use = high = do nothing. So it rests <b>high</b> through a <b>pull-up</b> (10 kΩ to +9 V), and the button pulls it to ground. It's the mirror image of step 1: there the pin rested low and the switch pulled it up.</p>
+    <p><b>Why a pull-up and not just a wire to +9 V?</b> If pin 3 were wired straight to +9 V, pressing the button would short +9 V to ground. The 10 kΩ lets the button win while only 0.9 mA flows.</p>
+  </div>
+  <div class="box q11step" data-step="4">
+    <h4>Step 4 · Pin 4 (BI): blanking, and dimming with PWM</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 3, but pin 3 back to +9 V (no lamp test).</li>
+      <li>Remove the wire from pin 4 to +9 V. Put a <b>10 kΩ pull-up</b> from pin 4 to +9 V and a <b>push button</b> from pin 4 to ground. <i>Why:</i> BI is active low too, so same circuit as LT.</li>
+      <li>Variant "555 PWM": no button, no pull-up: the output (pin 3) of a <b>555</b> running at about 200 Hz goes to pin 4. <i>Why:</i> a 555 output is always either high or low, so the pin never floats.</li>
+    </ol>
+    <p><b>What happens:</b> hold BLANK: the display goes <b>completely dark</b>. But the 4511 still knows the number: release it and the digit comes back. In the PWM variant, BI switches on and off 200 times per second. Your eye can't follow, so it sees the <b>average</b>: at 30 % duty the display gives about 30 % of the light (the eye even finds it a little brighter than that) and uses about 30 % of the current. Move the slider and watch the zoomed BI square wave and the average current.</p>
+    <p><b>Why not dim with a bigger resistor?</b> You'd need to swap 7 resistors at once. One PWM signal on one pin dims all the segments together, keeps the colour the same, and can be changed with a pot on the 555 (or later by an Arduino). That's how most LED displays, phone screens and LED strips dim.</p>
+  </div>
+  <div class="box q11step" data-step="5">
+    <h4>Step 5 · Pin 5 (LE): freeze the digit</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep the 4 input switches. Pins 3 and 4 back to +9 V.</li>
+      <li>Remove the wire from pin 5 to ground. Put a <b>10 kΩ pull-down</b> from pin 5 to ground and a <b>push button</b> from pin 5 to +9 V. <i>Why:</i> LE is active high, so it rests low like the inputs.</li>
+    </ol>
+    <p><b>What happens:</b> LE low (button released): the display <b>follows</b> the switches. Hold HOLD (LE high) and change the switches: the display <b>stays frozen</b> on the number it had at the moment you pressed. Release: it jumps to the current number. Inside, a 4-bit <b>latch</b> (a tiny memory) sits between the input pins and the decoder: LE low = the door is open, LE high = the door is shut and the memory keeps the last number.</p>
+    <p><b>What is it for?</b> To show a steady reading while the counter keeps counting behind: a stopwatch "lap" button, or a frequency meter that counts for 1 second and then shows the result while it counts again. It is also the key to <b>multiplexing</b>: several 4511s share the same 4 input wires, and each one grabs its own number when its LE is pulsed.</p>
+    <p><b>Watch out:</b> press 🔌 Power off and on while holding HOLD: the latch wakes up with a random number (sometimes 10–15, so blank). Like the 4017's counter, a memory chip doesn't know what it held before the power cut.</p>
+  </div>
+  <div class="box q11step" data-step="6">
+    <h4>Step 6 · The real use: a CD4518 counter drives the inputs</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 0 (power, resistors, display, LT and BI to +9 V, LE to ground). Remove the 4 switches and their pull-downs.</li>
+      <li>A <b>CD4518</b> BCD counter (one half of it): <b>Q1 → A (pin 7)</b>, <b>Q2 → B (pin 1)</b>, <b>Q3 → C (pin 2)</b>, <b>Q4 → D (pin 6)</b>. Its EN to +9 V, its RESET to ground. <i>Why no pull-downs now?</i> The counter outputs are always high or low: the inputs never float.</li>
+      <li>A <b>555 blinker</b> (project 9) on the 4518's CLK. <i>Why:</i> it gives one clean rising edge per tick.</li>
+    </ol>
+    <p><b>What happens:</b> the display counts 0, 1, 2 … 9, 0, 1 … one step per clock tick. On the chart, Q1 changes at every tick, Q2 every 2 ticks, Q3 every 4: the binary pattern of the count. Q4 is high only for 8 and 9, and after 1001 (9) the 4518 jumps straight back to 0000.</p>
+    <p><b>Why this pair?</b> The 4518 counts in BCD and the 4511 shows BCD: no glue logic. It is one digit of <a class="navlink" href="#p19">project 19 (counter 00–99)</a>: the second half of the 4518 and a second 4511 make the tens.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <p><b>Why can the 4511 drive LEDs directly when the 4017 struggles?</b> Its 7 outputs have real NPN transistors (emitter followers) that can <b>push</b> up to ~25 mA each. They can't <b>pull</b> current in, though: that's why it only works with <b>common-cathode</b> displays. For a common-anode display you'd need a different chip (the CD4543 has a pin that turns its outputs upside down).</p>
+    <p><b>Why do LT and BI use pull-ups while LE and the inputs use pull-downs?</b> A resistor holds a pin at its "do nothing" level, and the button pushes it to the "act" level. LT and BI act when <b>low</b>, so they rest high. LE and the inputs act when <b>high</b>, so they rest low.</p>
+    <p><b>Which wins, LT, BI or LE?</b> LT beats everything (a lamp test must light every segment). Then BI blanks. LE only decides which number is kept in memory: it doesn't light or blank anything by itself.</p>
+    <p><b>Could I use 470 Ω instead of 1 kΩ?</b> Yes: about 14 mA per segment, brighter, but 95 mA in total for an "8", and the chip gets warm. At 9 V, 1 kΩ is a good balance; at 5 V, use 470 Ω for the same brightness.</p>
+  </div>
+  </div>
 </section>
