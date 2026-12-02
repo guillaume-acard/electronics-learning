@@ -117,10 +117,18 @@
 
   <div class="box">
     <h4>❓ Questions you might have</h4>
-    <p><b>Why can the 4511 drive LEDs directly when the 4017 struggles?</b> Its 7 outputs have real NPN transistors (emitter followers) that can <b>push</b> up to ~25 mA each. They can't <b>pull</b> current in, though: that's why it only works with <b>common-cathode</b> displays. For a common-anode display you'd need a different chip (the CD4543 has a pin that turns its outputs upside down).</p>
-    <p><b>Why do LT and BI use pull-ups while LE and the inputs use pull-downs?</b> A resistor holds a pin at its "do nothing" level, and the button pushes it to the "act" level. LT and BI act when <b>low</b>, so they rest high. LE and the inputs act when <b>high</b>, so they rest low.</p>
-    <p><b>Which wins, LT, BI or LE?</b> LT beats everything (a lamp test must light every segment). Then BI blanks. LE only decides which number is kept in memory: it doesn't light or blank anything by itself.</p>
-    <p><b>Could I use 470 Ω instead of 1 kΩ?</b> Yes: about 14 mA per segment, brighter, but 95 mA in total for an "8", and the chip gets warm. At 9 V, 1 kΩ is a good balance; at 5 V, use 470 Ω for the same brightness.</p>
+    <details class="qa"><summary>Why can the 4511 drive LEDs directly when the 4017 struggles?</summary>
+      <p>Its 7 outputs have real NPN transistors (emitter followers) that can <b>push</b> up to ~25 mA each. They can't <b>pull</b> current in, though: that's why it only works with <b>common-cathode</b> displays. For a common-anode display you'd need a different chip (the CD4543 has a pin that turns its outputs upside down).</p>
+    </details>
+    <details class="qa"><summary>Why do LT and BI use pull-ups while LE and the inputs use pull-downs?</summary>
+      <p>A resistor holds a pin at its "do nothing" level, and the button pushes it to the "act" level. LT and BI act when <b>low</b>, so they rest high. LE and the inputs act when <b>high</b>, so they rest low.</p>
+    </details>
+    <details class="qa"><summary>Which wins, LT, BI or LE?</summary>
+      <p>LT beats everything (a lamp test must light every segment). Then BI blanks. LE only decides which number is kept in memory: it doesn't light or blank anything by itself.</p>
+    </details>
+    <details class="qa"><summary>Could I use 470 Ω instead of 1 kΩ?</summary>
+      <p>Yes: about 14 mA per segment, brighter, but 95 mA in total for an "8", and the chip gets warm. At 9 V, 1 kΩ is a good balance; at 5 V, use 470 Ω for the same brightness.</p>
+    </details>
   </div>
   </div>
 </section>

@@ -101,10 +101,18 @@
 
   <div class="box">
     <h4>❓ Questions you might have</h4>
-    <p><b>Why do the inputs need pull-downs here, while the 555 used pull-ups?</b> It depends on what counts as "pressed". On the 555, pin 2 acts when it goes <b>low</b>, so it rests high (pull-up) and the button pulls it to ground. On the 4017, CLK counts on a <b>rise</b>, RST and INH act when <b>high</b>, so they rest low (pull-down) and the button pulls them to +9 V.</p>
-    <p><b>Why does a floating input matter so much on this chip?</b> A CMOS input takes almost no current (less than a millionth of a mA). That's why a pull-up or pull-down of 10 kΩ, or even 100 kΩ, is enough to hold it. But with nothing connected, the tiniest stray charge (your hand, a nearby wire) moves it across the threshold.</p>
-    <p><b>Why does the counter count the rise and not the press?</b> Counting a level ("is it high?") would count thousands of times while you hold the button. An <b>edge</b> happens once per press, which is exactly one event to count.</p>
-    <p><b>Can I clock the 4017 with the 555 at any speed?</b> Yes, from 0 up to several MHz at 9 V. Above about 25 steps per second the chase is too fast to see, and above ~50 Hz the LEDs look like they're all dimly on.</p>
+    <details class="qa"><summary>Why do the inputs need pull-downs here, while the 555 used pull-ups?</summary>
+      <p>It depends on what counts as "pressed". On the 555, pin 2 acts when it goes <b>low</b>, so it rests high (pull-up) and the button pulls it to ground. On the 4017, CLK counts on a <b>rise</b>, RST and INH act when <b>high</b>, so they rest low (pull-down) and the button pulls them to +9 V.</p>
+    </details>
+    <details class="qa"><summary>Why does a floating input matter so much on this chip?</summary>
+      <p>A CMOS input takes almost no current (less than a millionth of a mA). That's why a pull-up or pull-down of 10 kΩ, or even 100 kΩ, is enough to hold it. But with nothing connected, the tiniest stray charge (your hand, a nearby wire) moves it across the threshold.</p>
+    </details>
+    <details class="qa"><summary>Why does the counter count the rise and not the press?</summary>
+      <p>Counting a level ("is it high?") would count thousands of times while you hold the button. An <b>edge</b> happens once per press, which is exactly one event to count.</p>
+    </details>
+    <details class="qa"><summary>Can I clock the 4017 with the 555 at any speed?</summary>
+      <p>Yes, from 0 up to several MHz at 9 V. Above about 25 steps per second the chase is too fast to see, and above ~50 Hz the LEDs look like they're all dimly on.</p>
+    </details>
   </div>
   </div>
 </section>

@@ -215,6 +215,16 @@
   pre.code code{background:none;border:0;padding:0;font-size:inherit}
   select.fsel{padding:6px;border-radius:var(--radius)}
 
+/* Questions you might have: one collapsible card per question, the question as its title */
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:8px 0;}
+details.qa>summary{cursor:pointer;list-style:none;padding:9px 12px 9px 32px;position:relative;font-weight:700;color:var(--ink);}
+details.qa>summary::-webkit-details-marker{display:none;}
+details.qa>summary::before{content:'▸';position:absolute;left:12px;color:var(--accent);transition:transform .15s;}
+details.qa[open]>summary::before{transform:rotate(90deg);}
+details.qa>summary:hover{background:var(--raised);}
+details.qa[open]>summary{border-bottom:1px solid var(--line);}
+details.qa>:not(summary){margin:10px 12px;}
+
 /* The circuit probe panel (click a wire) */
   #probePanel{position:fixed;right:16px;bottom:16px;width:390px;max-height:calc(100vh - 90px);overflow:auto;max-width:calc(100vw - 32px);z-index:60;background:#0f172a;border:1px solid var(--highlight);border-radius:12px;padding:10px 14px 8px;box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:.9rem}
   #probePanel h4{margin:2px 0 8px;font-size:1rem;padding-right:24px}#probePanel table{margin:0 0 6px;font-size:.88rem}#probePanel td{padding:3px 6px}#probePanel td:first-child{width:52%;color:var(--muted)}

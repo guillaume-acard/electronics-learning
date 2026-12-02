@@ -1378,7 +1378,7 @@ function sim(h){const st=S.step,R1=st===6?1e3:S.R1,R2=st===6?47e3:S.R2;
   let v5=VCC*2/3;
   if(st===6){if(S.p5===1){S.n5=S.n5*0.995+(Math.random()-0.5)*0.08;v5+=S.n5;}else if(S.p5===2)v5=+$('s5V5').value;}
   const hi=v5,lo=v5/2,vc=S.vc;
-  const v2=st===0?0:st<=4?(S.on?0:VCC):vc, v6=st<=1?0:st<=3?(S.off?VCC:0):vc, v4=st===0&&S.rst?0:VCC;
+  const v2=st===0?0:st<=4?(S.on?0:VCC):vc, v6=st<=1?0:st<=3?(S.off?VCC:0):vc, v4=st===0?(S.rst?0:VCC-10e3*0.1e-3):VCC;   // pin 4 itself draws ~0.1 mA (NE555 datasheet): 1 V lost in the 10 kΩ
   const was=S.Q;if(v4<0.7)S.Q=false;else if(v2<lo)S.Q=true;else if(v6>hi)S.Q=false;   // pin 4 low stops all; then pin 2 (ON) wins over pin 6 (OFF)
   if(S.Q!==was){if(S.Q){S.edges.push(S.t);if(S.edges.length>3)S.edges.shift();S.onAt=S.t;}else if(S.onAt!==null)S.lastOn=S.t-S.onAt;
     if(st===6&&S.p5===1)S.n5+=(Math.random()<0.5?-1:1)*0.8;}           // supply dip when the output switches
@@ -1424,7 +1424,7 @@ function drawSchem(s){const st=S.step,f=FOCUS[st],fc=p=>f.includes(p)?PAL.yellow
   W(ctx,[[150,230],[145,230]],vcol(s.v3));pt('res',145,230,95,230,{label:'470 Ω',col:vcol(s.v3)});
   pt('led',95,230,45,230,{glow:S.Q?1:0,col:vcol(s.v3)});W(ctx,[[45,230],[25,230],[25,240]],vcol(0));gnd(25,240);
   // pin 4: +9 V (step 0: a pull-up and a RESET button to ground)
-  if(st===0){W(ctx,[[150,300],[110,300]],vcol(s.v4));nd(110,300);pt('res',110,300,50,300,{col:vcol(s.v4)});txt(ctx,'10 kΩ',80,286,PAL.ink,11);plus(46,300,'left');
+  if(st===0){W(ctx,[[150,300],[110,300]],vcol(s.v4));nd(110,300);pt('res',110,300,50,300,{col:WIRE});txt(ctx,'10 kΩ',80,286,PAL.ink,11);txt(ctx,S.rst?'drop 9 V · 0.9 mA →':'drop 1 V · 0.1 mA →',80,272,PAL.amber,9);if(S.rst)txt(ctx,'1.3 mA ↓',118,356,PAL.amber,9,'left');plus(46,300,'left');
     pt('switch',110,300,110,345,{closed:S.rst,left:true,label:'RESET',lc:S.rst?PAL.yellow:PAL.ink});gnd(110,347);}
   else{W(ctx,[[150,300],[130,300]],vcol(VCC));plus(126,300,'left');}
   // pin 5
@@ -1457,10 +1457,14 @@ function drawSchem(s){const st=S.step,f=FOCUS[st],fc=p=>f.includes(p)?PAL.yellow
     const mk=(t,x,y,a='left',c=PAL.muted2)=>txt(ctx,t,x,y,c,9,a),d1=VCC-s.v7,d2=s.v7-s.vc;
     mk('drop '+fmt(Math.abs(d1),'V')+(Math.abs(d1)>0.05?' ↓':''),322,139,'right',PAL.amber);
     mk('drop '+fmt(Math.abs(d2),'V')+(Math.abs(d2)>0.05?(d2>0?' ↓':' ↑'):''),322,199,'right',PAL.amber);
-    mk('OFF when above '+fmt(s.v5,'V'),296,246,'left',PAL.amber);mk('ON when below '+fmt(s.v5/2,'V'),146,176,'right',PAL.amber);
+    mk('OFF when above '+fmt(s.v5,'V'),336,258,'left',PAL.amber);mk('ON when below '+fmt(s.v5/2,'V'),146,188,'right',PAL.amber);
     mk(fmt(VCC,'V'),336,90);mk(fmt(s.vc,'V'),436,222);mk(fmt(s.vc,'V')+' (same wire)',74,128);
     if(S.burnt)txt(ctx,'💥',300,150,PAL.white,22);}
   // live voltages on the legs
+  // the small currents of the input pins (NE555 datasheet, typical): trigger 0.5 µA, threshold 0.03 µA, reset 0.1 mA in when high, 0.4 mA out when low
+  const ic=(t,x,y,al)=>txt(ctx,t,x,y,PAL.muted2,8,al);
+  if(st>=1)ic('≈ 0.5 µA',168,PY[2]+13,'right');if(st>=2)ic('≈ 0.03 µA',272,PY[6]+13,'left');
+  ic(s.v4<0.7?'0.4 mA out':'0.1 mA in',168,PY[4]+13,'right');
   const vv={1:0,2:s.v2,3:s.v3,4:s.v4,5:s.v5,6:s.v6,7:s.v7,8:VCC};
   [1,2,3,4,8,7,6,5].forEach(p=>{if(p===7&&st<=2)return;const left=p<=4;txt(ctx,fmt(vv[p],'V'),left?160:280,PY[p]-6,f.includes(p)?PAL.yellow:PAL.muted2,9);});}
 

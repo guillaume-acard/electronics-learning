@@ -67,6 +67,9 @@ Give sections `data-menu="Label" data-icon="★" data-group="Group title"` and t
 Utility classes instead of `style="…"`: `flush`, `mt-s`, `mt-m`, `mb0`, `center`, `big`, `amber`, `val`, `box`,
 `hint sub`, `pre.code`, `select.fsel`, `button.go` / `button.stop`.
 
+**Follow-up questions** go in a `<div class="box"><h4>❓ Questions you might have</h4>…</div>`, one collapsible card each:
+`<details class="qa"><summary>The question?</summary><p>The answer.</p></details>`.
+
 **Canvas demos** – in a page script: keep a state object, write `draw…(dt)`, and register it with
 `loop((dt,now)=>{drawX(dt);})`. Buttons you hold: `hold('btnId',on=>{S.pressed=on;})`.
 Drawing helpers: `txt`, `W`, `wire`, `part(ctx,'res'|'led'|'switch'|…)`, `gndSym`, `glowAt`, `lamp`,
