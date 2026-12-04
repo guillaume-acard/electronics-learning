@@ -341,6 +341,16 @@ details.qa>:not(summary){margin:10px 12px;}
   .wsteps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
   .wsteps input{margin-top:5px;width:18px;height:18px;flex-shrink:0;accent-color:var(--good)}
 
+/* resistor values: hover (or tap) to see the colour bands */
+.rc{position:relative;border-bottom:1px dotted var(--accent);cursor:help;white-space:nowrap}
+.rc:focus{outline:none}
+.rcpop{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:210px;padding:10px 12px;background:var(--raised);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:normal;font-weight:400;color:var(--ink);line-height:1.35}
+.rcpop svg{display:block;margin:6px 0 2px}
+.rcpop small{display:block;color:var(--ink-2);font-size:.78rem}
+.rcpop .rchint{color:var(--muted);margin-top:6px}
+.rc:hover .rcpop,.rc:focus .rcpop{display:block}
+
 /* quiz page only */
   .qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
   .qmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -355,6 +365,9 @@ details.qa>:not(summary){margin:10px 12px;}
   .qopts button.right{background:#065f46;color:#d1fae5}.qopts button.wrong{background:#7f1d1d;color:#fee2e2}
   .qfb{margin-top:14px;padding:14px 16px;border-radius:10px;line-height:1.6}
   .qfb.ok{background:#052e1f;border-left:5px solid var(--good)}.qfb.ko{background:#2a1215;border-left:5px solid var(--bad)}
+  .qcat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
+  .qcat>span{min-width:190px;color:var(--muted);font-weight:700;font-size:.85rem}
+  .qmodes{margin-bottom:6px}
 
 /* shopping.html only */
   .shop td{vertical-align:middle} .shop td:first-child{width:auto;font-weight:400}

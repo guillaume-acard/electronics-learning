@@ -169,7 +169,7 @@ Q.push({topic:'LED',link:'led',type:'pick',title:'An LED on a 9 V battery',promp
   'With a plain wire, nothing limits the current: the LED floods and burns out instantly.']});
 
 // 2. LED resistor value
-Q.push({topic:'LED',link:'led',type:'value',title:'Choose the LED resistor',prompt:'Same circuit: a red LED (≈ 2 V) on 9 V. You want about 10 mA. Choose the resistor.',
+Q.push({topic:'LED',link:'led',type:'value',title:'Choose the LED resistor',prompt:'A resistor in series with a red LED (≈ 2 V) on 9 V. You want about 10 mA. Choose the resistor.',
  slider:{min:1,max:5,def:2,unit:'Ω',fmt:v=>fmtOhm(snapE12(Math.pow(10,v))),val:v=>snapE12(Math.pow(10,v))},
  judge:R=>{const I=7/R*1000;return I>=6&&I<=15;},
  draw(ctx,S){const {T,B,L,R}=LOOP;const Rv=S.done?S.val:null;let I=Rv?7/Rv*1000:0,glow=0,burnt=false;
@@ -226,7 +226,7 @@ Q.push({topic:'Capacitor',link:'capacitor',type:'pick',title:'Stop the flicker',
   'A wire from the output to ground is a short circuit. Nothing reaches the lamp and the diode overheats.']});
 
 // 6. Smoothing: size
-Q.push({topic:'Capacitor',link:'capacitor',type:'mc',title:'How big should it be?',prompt:'Now choose the size of that smoothing capacitor for a lamp drawing a fair amount of current.',
+Q.push({topic:'Capacitor',link:'capacitor',type:'mc',title:'How big should it be?',prompt:'A diode turns AC into bumpy DC, and a smoothing capacitor (from the output to ground) evens it out for a lamp drawing a fair amount of current. How big should that capacitor be?',
  options:['10 nF','1 µF','1000 µF'],correct:2,
  draw(ctx,S){const {T,B,L}=LOOP,t=S.time,a=S.ans;const tau=a===null?0:[0.004,0.1,8][a];const v=ripple(t,tau);
   part(ctx,'ac',L,B,L,T,{label:'AC in',left:true});wire(ctx,[[L,T],[180,T]]);part(ctx,'diode',180,T,260,T);wire(ctx,[[260,T],[470,T]]);
@@ -504,24 +504,173 @@ Q.push({topic:'Circuits',link:'p21',type:'value',title:'Set the bar-graph scale'
  draw(ctx,S){const v=S.done?S.val/1000:null;for(let i=0;i<10;i++){const th=v?(800+100*i)*v:null,on=v?0.22>=th:false;ctx.fillStyle=on?PAL.green:'#14301f';ctx.fillRect(140+i*52,120,40,90);if(v)txt(ctx,(th*100).toFixed(0)+'°',160+i*52,232,PAL.muted,11);}
   txt(ctx,'room at 22 °C → LM35 = 0.22 V',400,90,PAL.ink2,14);if(v)txt(ctx,'each step = '+(v*100*100).toFixed(1)+' °C',400,275,Math.abs(v*1000-0.2)<=0.01?PAL.good:PAL.bad,15);},
  explain:()=>'2 °C = 20 mV. Ohm\'s law: I = U ÷ R = 0.020 V ÷ 100 Ω = <b>0.2 mA</b>. That\'s what the trimmer sets in project 21 (with 800 Ω at the bottom, the first segment lights at 16 °C).'});
+// ===== Core ideas and chip pin-by-pin questions =====
+// small drawing helpers for these questions
+const qChip=(ctx,x,y,name,L,R,hl=[])=>{const n=L.length,h=n*34+16;ctx.fillStyle=PAL.chip;ctx.fillRect(x,y,120,h);ctx.strokeStyle=PAL.slate;ctx.lineWidth=1.5;ctx.strokeRect(x,y,120,h);
+  ctx.fillStyle=BG;ctx.beginPath();ctx.arc(x+60,y,9,0,Math.PI);ctx.fill();ctx.stroke();txt(ctx,name,x+60,y+h/2+4,PAL.ink,13);
+  L.forEach((p,i)=>{const yy=y+25+i*34,on=hl.includes(p);W(ctx,[[x-22,yy],[x,yy]],on?Y:WIRE,on?4:3);txt(ctx,p,x+6,yy+4,on?Y:PAL.muted,10,'left');});
+  R.forEach((p,i)=>{const yy=y+25+i*34,on=hl.includes(p);W(ctx,[[x+120,yy],[x+142,yy]],on?Y:WIRE,on?4:3);txt(ctx,p,x+114,yy+4,on?Y:PAL.muted,10,'right');});};
+const qLoop=(ctx,S,a,b,c,lit)=>{const {T,B,L,R}=LOOP;part(ctx,'batt',L,T,L,B,{label:'9 V',left:true});wire(ctx,[[L,T],[260,T]]);part(ctx,a[0],260,T,360,T,a[1]||{});
+  wire(ctx,[[360,T],[R,T],[R,130]]);part(ctx,b[0],R,130,R,200,b[1]||{});part(ctx,c[0],R,200,R,250,c[1]||{});wire(ctx,[[R,250],[R,B],[L,B]]);gndSym(ctx,350,B);
+  if(lit){S.off=(S.off||0)+S.dt*40;dots(ctx,[[L,B-20],[L,T],[R,T],[R,B],[L,B]],S.off,'rgba(251,191,36,.5)');}};
+const done=S=>S.ans!==null;
+
+Q.push({topic:'Core ideas',link:'covolt',type:'mc',title:'Same wire, same voltage',prompt:'Point <b>A</b> (right after the resistor) reads <b>2.1 V</b>. Point <b>B</b> is further along the <b>same wire</b>, just before the LED. What does B read?',
+ options:['2.1 V, the same','A bit less than 2.1 V','A bit more than 2.1 V','0 V'],correct:0,
+ draw(ctx,S){qLoop(ctx,S,['res',{label:'470 Ω'}],['led',{glow:0.8}],['wire'],true);[[400,90,'A'],[560,90,'B']].forEach(([x,y,n])=>{ctx.fillStyle=Y;ctx.beginPath();ctx.arc(x,y,6,0,7);ctx.fill();txt(ctx,n,x,y-12,Y,14);});
+  if(done(S))txt(ctx,'one wire = one node = one voltage: A and B both 2.1 V',350,320,PAL.good,14);},
+ explain:['✓ A wire has (practically) no resistance, so no voltage is lost along it. Every point of one wire is at the same voltage: that\'s a node.','Voltage only drops across parts, not along a wire.','Nothing between A and B can raise the voltage.','0 V is the ground side, after the LED.']});
+
+Q.push({topic:'Core ideas',link:'covolt',type:'mc',title:'Who takes the rest?',prompt:'9 V battery, a <b>1 kΩ</b> resistor and a red LED (≈ 2 V) in one loop. What voltage is across the <b>resistor</b>?',
+ options:['About 7 V','About 2 V','9 V','4.5 V'],correct:0,
+ draw(ctx,S){qLoop(ctx,S,['res',{label:'1 kΩ'}],['led',{glow:0.7}],['wire'],true);if(done(S)){txt(ctx,'drop 7 V',310,130,PAL.amber,14);txt(ctx,'drop 2 V',640,170,PAL.amber,14,'left');txt(ctx,'7 + 2 = 9 V: current = 7 V ÷ 1 kΩ = 7 mA',350,320,PAL.good,14);}},
+ explain:['✓ The drops around the loop add up to 9 V. The LED takes its ≈ 2 V, the resistor takes the rest: 7 V. That sets the current: 7 V ÷ 1 kΩ = 7 mA.','2 V is the LED\'s share, not the resistor\'s.','The resistor would only take 9 V if the LED took nothing.','The voltages are not split in half: the LED\'s drop is fixed, the resistor takes the rest.']});
+
+Q.push({topic:'Core ideas',link:'covolt',type:'mc',title:'The open switch',prompt:'A 9 V battery, a 470 Ω resistor, an LED and a switch in one loop. The switch is <b>open</b>. What voltage appears across the open switch?',
+ options:['Almost the whole 9 V','0 V: no current, no voltage','2 V','4.5 V'],correct:0,
+ draw(ctx,S){qLoop(ctx,S,['res',{label:'470 Ω'}],['led',{glow:0}],['switch',{closed:false}],false);if(done(S))txt(ctx,'no current → no drop on R → the open gap takes the push',350,320,PAL.good,14);},
+ explain:['✓ No current flows, so the resistor drops nothing (V = R × 0) and the dark LED almost nothing: the open switch has (almost) the full 9 V across it. That\'s why you can get a shock across an open switch on mains.','No current doesn\'t mean no voltage: the battery still pushes, the gap holds back the whole push.','2 V would be the LED\'s share when lit.','Nothing splits it in half.']});
+
+Q.push({topic:'Core ideas',link:'coio',type:'mc',title:'An input left unconnected',prompt:'A CMOS chip input (like the 4017\'s clock) is connected to <b>nothing</b>. What does the chip read?',
+ options:['HIGH or LOW at random, changing by itself','Always LOW (0 V)','Always HIGH','Nothing: the chip refuses to work'],correct:0,
+ draw(ctx,S){ctx.fillStyle=PAL.chip;ctx.fillRect(400,110,170,110);ctx.strokeStyle=PAL.slate;ctx.strokeRect(400,110,170,110);txt(ctx,'chip input',485,150,PAL.ink,14);W(ctx,[[300,165],[400,165]],PAL.amber,3);txt(ctx,'not connected',290,170,PAL.amber,13,'right');
+  if(done(S)){const v=4.5+3.5*Math.sin(S.time*7)+Math.sin(S.time*23);txt(ctx,'reads '+(v>4.5?'HIGH':'LOW'),485,195,PAL.bad,16);txt(ctx,'floating: stray charges decide. Fix: a 10 kΩ pull-up or pull-down',400,290,PAL.good,14);}},
+ explain:['✓ A CMOS input takes almost no current, so with nothing holding it, stray charges (your hand, nearby wires, the 50 Hz of the mains) move it across the threshold: random readings. Always give an input a pull-up, a pull-down, a wire or an output.','Nothing pulls it to 0 V.','Nothing pulls it to 9 V.','The chip works; it just reads garbage.']});
+
+Q.push({topic:'Core ideas',link:'copath',type:'mc',title:'Pressing the button',prompt:'A 10 kΩ <b>pull-up</b> holds a chip input at 9 V, and a button joins the input to ground. You <b>press</b> it. What happens?',
+ options:['The input reads 0 V and 0.9 mA flows through the resistor and the button','The input reads 9 V and no current flows','The input reads 4.5 V','0.9 mA flows into the input pin'],correct:0,
+ draw(ctx,S){W(ctx,[[200,60],[300,60]],PAL.redSoft,4);txt(ctx,'+9 V',200,50,PAL.redSoft,13,'left');part(ctx,'res',300,60,300,150,{label:'10 kΩ'});wire(ctx,[[300,150],[480,150]]);dot(ctx,300,150);
+  part(ctx,'switch',300,150,300,250,{closed:done(S),label:'button'});gndSym(ctx,300,250);ctx.fillStyle=PAL.chip;ctx.fillRect(480,110,150,80);txt(ctx,'chip input',555,145,PAL.ink,13);
+  if(done(S)){txt(ctx,'sees 0 V',555,170,PAL.amber,14);S.off=(S.off||0)+S.dt*40;dots(ctx,[[300,60],[300,250]],S.off,'rgba(251,191,36,.7)');txt(ctx,'9 V ÷ 10 kΩ = 0.9 mA through R and the button',400,310,PAL.good,14);}},
+ explain:['✓ The button ties the input\'s node to ground, so it reads 0 V. The current goes +9 V → 10 kΩ → button → ground: 0.9 mA. The resistor stops this from being a short circuit.','That\'s the released state.','The button joins the node straight to ground: no halfway.','The input takes almost nothing: the current goes through the button.']});
+
+Q.push({topic:'Core ideas',link:'coload',type:'mc',title:'Adding up the currents',prompt:'One 9 V battery feeds a 555 (5 mA), an LED on its output (11 mA) and a 4017 with its LED (9 mA). How much current leaves the battery?',
+ options:['25 mA','11 mA, the biggest one','A fixed 500 mA: that\'s what a 9 V battery gives','9 mA'],correct:0,
+ draw(ctx,S){[['555',5],['LED',11],['4017+LED',9]].forEach(([n,i],k)=>{const x=280+k*150;W(ctx,[[x,70],[x,120]]);ctx.fillStyle=PAL.raised;ctx.fillRect(x-55,120,110,60);txt(ctx,n,x,148,PAL.ink,13);txt(ctx,i+' mA',x,168,Y,13);W(ctx,[[x,180],[x,240]]);});
+  W(ctx,[[120,70],[600,70]],PAL.redSoft,4);W(ctx,[[120,240],[600,240]],PAL.slate,4);part(ctx,'batt',120,70,120,240,{label:'9 V',left:true});if(done(S))txt(ctx,'5 + 11 + 9 = 25 mA → 500 mAh ÷ 25 mA ≈ 20 hours',380,300,PAL.good,15);},
+ explain:['✓ Each part takes its own current and the currents add up: 5 + 11 + 9 = 25 mA. A 500 mAh battery lasts about 20 hours.','Currents add up; they don\'t take the biggest.','A battery gives a voltage; the load decides the current. 500 mAh is its capacity (how long), not a current.','That\'s only one of the three.']});
+
+Q.push({topic:'Core ideas',link:'cocap',type:'mc',title:'After R × C',prompt:'An empty <b>100 µF</b> capacitor fills through <b>10 kΩ</b> from 9 V. Roughly what is its voltage after <b>1 second</b>?',
+ options:['About 5.7 V (63 %)','9 V: full','4.5 V: half','0.9 V'],correct:0,
+ draw(ctx,S){const x0=150,x1=650,yb=270,yt=70;ctx.strokeStyle=PAL.slate;ctx.lineWidth=1;ctx.strokeRect(x0,yt,x1-x0,yb-yt);ctx.strokeStyle=PAL.blue;ctx.lineWidth=3;ctx.beginPath();
+  for(let i=0;i<=500;i++){const t=i/100,v=9*(1-Math.exp(-t));const yy=yb-v/9*(yb-yt);i?ctx.lineTo(x0+i,yy):ctx.moveTo(x0,yy);}ctx.stroke();txt(ctx,'0 s',x0,yb+16,PAL.muted,11);txt(ctx,'5 s',x1,yb+16,PAL.muted,11);
+  if(done(S)){ctx.setLineDash([4,4]);ctx.strokeStyle=PAL.amber;ctx.beginPath();ctx.moveTo(x0+100,yb);ctx.lineTo(x0+100,yb-0.632*(yb-yt));ctx.lineTo(x0,yb-0.632*(yb-yt));ctx.stroke();ctx.setLineDash([]);txt(ctx,'R×C = 1 s → 63 % = 5.7 V',x0+110,yb-0.632*(yb-yt)-8,PAL.amber,13,'left');}},
+ explain:['✓ R × C = 10 kΩ × 100 µF = 1 s. After one R×C the capacitor is at 63 % of the push: 5.7 V. It takes about 5 × R×C (5 s) to be practically full.','Full takes about 5 × R×C.','Half is reached a bit earlier, at 0.7 × R×C.','That would be a tenth: far too slow.']});
+
+Q.push({topic:'Core ideas',link:'cothr',type:'mc',title:'Why two marks?',prompt:'A slow, noisy signal (a light sensor at dusk) goes into a digital input. Why use an input with <b>two</b> thresholds (a Schmitt trigger)?',
+ options:['So the output changes once, instead of flickering while the noise crosses the mark','To make the input twice as fast','To double the voltage','So it uses less current'],correct:0,
+ draw(ctx,S){ctx.strokeStyle=PAL.cyan;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=600;i++){const v=4.5+2.5*Math.sin(i/600*Math.PI*2)+Math.sin(i*1.7)*0.5;const yy=280-v*22;i?ctx.lineTo(100+i,yy):ctx.moveTo(100,yy);}ctx.stroke();
+  ctx.setLineDash([4,4]);ctx.strokeStyle=PAL.amber;[[4.5,!done(S)],[5.5,done(S)],[3.5,done(S)]].forEach(([v,on])=>{if(!on)return;ctx.beginPath();ctx.moveTo(100,280-v*22);ctx.lineTo(700,280-v*22);ctx.stroke();});ctx.setLineDash([]);
+  txt(ctx,done(S)?'two marks: ON above 5.5 V, OFF below 3.5 V → one clean change each way':'one mark: the noise crosses it many times',400,40,done(S)?PAL.good:PAL.amber,14);},
+ explain:['✓ With one mark, every wiggle of noise around it flips the output, and a counter counts each flip. With two marks, it turns ON above the high one and only OFF below the low one: the zone between is "keep what you had".','Speed has nothing to do with it.','It doesn\'t change voltages.','The current is the same.']});
+
+Q.push({topic:'Core ideas',link:'cosign',type:'mc',title:'Moving the ground',prompt:'Two 9 V batteries are stacked (A on top, B between them, C at the bottom). You call <b>B</b> ground (0 V). What voltage is <b>C</b>?',
+ options:['−9 V','0 V','+9 V','+18 V'],correct:0,
+ draw(ctx,S){part(ctx,'batt',300,60,300,170);part(ctx,'batt',300,170,300,280);[['A',60,'+9 V'],['B',170,'0 V'],['C',280,'−9 V']].forEach(([n,y,v])=>{W(ctx,[[300,y],[420,y]]);txt(ctx,'point '+n,430,y+5,PAL.ink,14,'left');if(done(S))txt(ctx,v,540,y+5,v[0]==='−'?PAL.blue:v[0]==='+'?PAL.redSoft:PAL.good,16,'left');});gndSym(ctx,360,172);},
+ explain:['✓ C is 9 V <i>below</i> the point you called 0 V, so it reads −9 V. A reads +9 V. Across each battery it\'s still 9 V: moving the reference changes the numbers, not the circuit.','B is the 0 V point, not C.','+9 V is A, above B.','A is 18 V above C, but C is below the reference.']});
+
+Q.push({topic:'Core ideas',link:'coelec',type:'mc',title:'Why is the light instant?',prompt:'Electrons drift along a wire slower than a snail. So why does a lamp light <b>instantly</b> when you close the switch?',
+ options:['The wire is already full of electrons: the push travels at nearly the speed of light and they all start moving at once','Electrons really move at the speed of light','The lamp stores some electricity','The battery fills the wire in advance'],correct:0,
+ draw(ctx,S){ctx.fillStyle=PAL.panel;ctx.fillRect(120,120,560,70);for(let i=0;i<70;i++){const x=125+((i*83)%550)+(done(S)?(S.time*6)%8:0),y=128+((i*37)%55);ctx.fillStyle=PAL.blue;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}
+  txt(ctx,'a wire full of free electrons',400,108,PAL.muted,13);if(done(S))txt(ctx,'like a full hose: open the tap and water comes out at the far end at once',400,240,PAL.good,14);},
+ explain:['✓ The wire is already full. Closing the switch sends a push (an electric field) along the whole loop at nearly the speed of light, so the electrons already inside the lamp start moving immediately, even though each one only drifts a fraction of a millimetre per second.','The electrons themselves are slow; the push is fast.','A lamp doesn\'t store electricity.','The electrons are always there, nothing needs filling.']});
+
+Q.push({topic:'Core ideas',link:'codec',type:'mc',title:'The 100 nF beside the chip',prompt:'Why does every chip get a <b>100 nF</b> capacitor right beside its power pins?',
+ options:['It\'s a small local reserve that feeds the chip\'s quick current gulps, so the supply doesn\'t dip','It sets the chip\'s timing','It blocks the DC from the battery','It protects against a reversed battery'],correct:0,
+ draw(ctx,S){part(ctx,'batt',120,90,120,250,{label:'9 V',left:true});ctx.strokeStyle=PAL.ink2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(120,90);for(let x=120;x<=420;x+=4)ctx.lineTo(x,90+Math.sin(x/9)*5);ctx.stroke();ctx.beginPath();ctx.moveTo(120,250);for(let x=120;x<=420;x+=4)ctx.lineTo(x,250+Math.sin(x/9)*5);ctx.stroke();
+  wire(ctx,[[420,90],[520,90]]);wire(ctx,[[420,250],[520,250]]);ctx.fillStyle=PAL.chip;ctx.fillRect(520,120,110,100);txt(ctx,'chip',575,175,PAL.ink,14);if(done(S)){part(ctx,'cap',470,90,470,250,{label:'100 nF',left:true});txt(ctx,'right beside the chip',400,300,PAL.good,14);}},
+ explain:['✓ When outputs switch, the chip gulps current for a few millionths of a second. The long supply wires can\'t react that fast, so the voltage at the chip dips. The 100 nF next to it delivers those bursts at once.','Timing is set by the RC parts around a timer, not the decoupling capacitor.','It is across the supply, not in series: the DC still reaches the chip.','A diode does that.']});
+
+Q.push({topic:'Microchips',link:'s555b',type:'mc',title:'NE555: pin 2 falls',prompt:'An NE555 on 9 V. Its <b>pin 2</b> (TRIG) is pulled below <b>3 V</b>. What happens?',
+ options:['The memory turns ON: pin 3 goes high','The memory turns OFF: pin 3 goes low','Pin 7 starts to drain','Nothing until pin 6 changes'],correct:0,
+ draw(ctx,S){qChip(ctx,330,70,'NE555',['1 GND','2 TRIG','3 OUT','4 RESET'],['8 VCC','7 DIS','6 THR','5 CTRL'],['2 TRIG','3 OUT']);txt(ctx,'< 3 V',290,99,Y,13,'right');if(done(S))txt(ctx,'pin 3: HIGH (LED on)',290,167,PAL.good,13,'right');},
+ explain:['✓ Pin 2 is the ON button: below ⅓ of the supply (3 V at 9 V) it sets the memory ON, pin 3 goes high and pin 7\'s drain closes.','That\'s pin 6 above ⅔.','Pin 7 drains while the memory is OFF.','Pin 2 acts on its own: it sets the memory.']});
+
+Q.push({topic:'Microchips',link:'s555b',type:'mc',title:'NE555: the unused reset',prompt:'Your 555 circuit doesn\'t need a reset button. What do you do with <b>pin 4</b>?',
+ options:['Wire it straight to +9 V','Leave it unconnected','Wire it to ground','Connect it to pin 3'],correct:0,
+ draw(ctx,S){qChip(ctx,330,70,'NE555',['1 GND','2 TRIG','3 OUT','4 RESET'],['8 VCC','7 DIS','6 THR','5 CTRL'],['4 RESET']);if(done(S)){W(ctx,[[308,175],[250,175]],PAL.redSoft,3);txt(ctx,'+9 V',244,179,PAL.redSoft,13,'right');}},
+ explain:['✓ Pin 4 stops the chip when it\'s low (below 0.7 V), so tie it high: straight to +9 V. The NE555\'s pin 4 even draws about 0.1 mA, another reason not to hang it on a big resistor.','A floating pin 4 can stop the chip at random.','Ground = permanently reset: the chip never runs.','That would make it reset itself every time the output goes low.']});
+
+Q.push({topic:'Microchips',link:'s4017b',type:'mc',title:'CD4017: pin 13 high',prompt:'A 555 clocks a CD4017 chaser. You hold <b>pin 13 (INH)</b> high. What happens?',
+ options:['The lit LED stays where it is, though the clock keeps ticking','The count goes back to Q0','It counts twice as fast','All LEDs light'],correct:0,
+ draw(ctx,S){for(let i=0;i<10;i++){const on=i===4;ctx.fillStyle=on?PAL.bad:'#3f1d1d';ctx.beginPath();ctx.arc(170+i*50,150,13,0,7);ctx.fill();txt(ctx,'Q'+i,170+i*50,185,PAL.muted,11);}
+  txt(ctx,done(S)?'FROZEN at Q4: release INH and it carries on from Q4':'INH (pin 13) → high',400,90,done(S)?PAL.good:Y,14);},
+ explain:['✓ INH (inhibit) blocks the clock: the count freezes on the current output. Release it and counting continues from the same place. It\'s also called ENABLE (low = enabled).','That\'s RESET (pin 15).','Nothing doubles the speed.','Only one output is ever high.']});
+
+Q.push({topic:'Microchips',link:'s4017b',type:'mc',title:'CD4017: carry out',prompt:'A 5 Hz clock drives a CD4017. How often does its <b>CO</b> output (pin 12) pulse?',
+ options:['0.5 Hz: once every 10 counts','5 Hz, like the clock','50 Hz','It never changes unless reset'],correct:0,
+ draw(ctx,S){ctx.strokeStyle=PAL.cyan;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=40;i++){const x=100+i*15,v=i%2;ctx.lineTo(x,v?80:120);ctx.lineTo(x+15,v?80:120);}ctx.stroke();txt(ctx,'clock 5 Hz',90,104,PAL.cyan,12,'right');
+  if(done(S)){ctx.strokeStyle=PAL.yellow;ctx.beginPath();for(let i=0;i<=4;i++){const x=100+i*150,v=i%2===0;ctx.lineTo(x,v?180:220);ctx.lineTo(x+150,v?180:220);}ctx.stroke();txt(ctx,'CO 0.5 Hz',90,204,PAL.yellow,12,'right');}},
+ explain:['✓ CO is high for counts 0–4 and low for 5–9: one full cycle every 10 clocks, so 5 Hz ÷ 10 = 0.5 Hz. Its rising edge can clock a second 4017 (tens).','That\'s the clock itself.','The 4017 divides, it never multiplies.','CO follows the count all the time.']});
+
+Q.push({topic:'Microchips',link:'s4511b',type:'mc',title:'CD4511: read the inputs',prompt:'A CD4511\'s inputs read <b>D C B A = 0 1 1 1</b>. What does the display show?',
+ options:['7','3','14','Nothing'],correct:0,
+ draw(ctx,S){['D','C','B','A'].forEach((n,i)=>{const on=i>0;ctx.fillStyle=on?PAL.good:PAL.slateDark;ctx.beginPath();ctx.arc(200,80+i*50,16,0,7);ctx.fill();txt(ctx,n+' = '+(on?1:0)+'  ('+[8,4,2,1][i]+')',230,85+i*50,PAL.ink,13,'left');});
+  drawDigit(ctx,520,70,1.6,done(S)?DIGITS[7]:'',{pad:10,glow:done(S)?10:0});},
+ explain:['✓ Weights: D = 8, C = 4, B = 2, A = 1. 0111 = 4 + 2 + 1 = 7.','3 would be 0011 (B and A).','14 is 1110, and anything above 9 isn\'t a digit.','Only 1010–1111 (10–15) blank the display.']});
+
+Q.push({topic:'Microchips',link:'s4511b',type:'mc',title:'CD4511: number 12',prompt:'The inputs read <b>1 1 0 0</b> (= 12). What does the 4511 do?',
+ options:['Shows nothing: 10–15 are not valid BCD','Shows 12 on one digit','Shows 2','Shows 8 (all segments)'],correct:0,
+ draw(ctx,S){drawDigit(ctx,340,60,1.6,'',{pad:10});txt(ctx,'D C B A = 1100',400,300,PAL.ink,15);if(done(S))txt(ctx,'blank',400,40,PAL.amber,15);},
+ explain:['✓ BCD only covers 0–9. For 10–15 the 4511 lights no segment. (One digit can\'t show 12 anyway.)','One 7-segment digit only shows 0–9.','It doesn\'t drop the tens.','All segments on is the lamp test (LT low).']});
+
+Q.push({topic:'Microchips',link:'s386b',type:'mc',title:'LM386: the silent output',prompt:'An LM386 on 9 V, with no music playing. What voltage sits on its output, <b>pin 5</b>?',
+ options:['About 4.5 V, half the supply','0 V','9 V','It floats'],correct:0,
+ draw(ctx,S){qChip(ctx,330,90,'LM386',['1 GAIN','2 IN−','3 IN+','4 GND'],['8 GAIN','7 BYP','6 VS','5 OUT'],['5 OUT']);if(done(S)){txt(ctx,'4.5 V: room to swing up and down',480,223,PAL.good,13,'left');}},
+ explain:['✓ The output idles at half the supply so the music can swing both up and down around it. That\'s why a capacitor sits between pin 5 and the speaker: to block those 4.5 V of DC.','0 V would leave no room to swing down.','9 V would leave no room to swing up.','It\'s actively held at the middle.']});
+
+Q.push({topic:'Microchips',link:'s386b',type:'mc',title:'LM386: the speaker capacitor',prompt:'What happens if you connect the 8 Ω speaker straight to pin 5, <b>without</b> the 220 µF capacitor?',
+ options:['4.5 V of DC drives about 0.5 A through the speaker all the time: hot speaker, empty battery, hot chip','Nothing changes','The sound gets better bass','The speaker plays an octave higher'],correct:0,
+ draw(ctx,S){qChip(ctx,140,90,'LM386',['1','2','3','4'],['8','7','6','5 OUT'],['5 OUT']);wire(ctx,[[282,217],[480,217]]);part(ctx,done(S)?'wire':'gap',380,217,470,217);ctx.strokeStyle=WIRE;ctx.lineWidth=3;ctx.strokeRect(480,200,16,34);ctx.beginPath();ctx.moveTo(496,200);ctx.lineTo(530,175);ctx.lineTo(530,260);ctx.lineTo(496,234);ctx.stroke();
+  if(done(S))txt(ctx,'4.5 V ÷ 8 Ω ≈ 0.56 A of DC',500,300,PAL.bad,14);},
+ explain:['✓ The capacitor blocks the 4.5 V DC and passes only the music. Without it, 4.5 V ÷ 8 Ω ≈ 0.56 A flows constantly: the cone sits pushed off-centre, the coil heats, the battery drains and the chip overheats.','The DC current is huge for a speaker.','With 220 µF the bass below ~90 Hz is slightly cut; but no capacitor is no option.','The pitch doesn\'t change.']});
+
+Q.push({topic:'Microchips',link:'s386b',type:'mc',title:'LM386: more gain',prompt:'You add a <b>10 µF</b> capacitor between the LM386\'s <b>pins 1 and 8</b>. What is the gain now?',
+ options:['200','20','2','2000'],correct:0,
+ draw(ctx,S){qChip(ctx,330,90,'LM386',['1 GAIN','2 IN−','3 IN+','4 GND'],['8 GAIN','7 BYP','6 VS','5 OUT'],['1 GAIN','8 GAIN']);if(done(S)){part(ctx,'cap',308,115,492,115,{label:'10 µF'});}},
+ explain:['✓ Pins 1–8 open = gain 20; a 10 µF between them = gain 200. A resistor in series with it (the Ruby\'s 1 kΩ gain knob) sets anything in between.','20 is with nothing between pins 1 and 8.','The LM386 never goes below 20.','200 is the maximum.']});
+
+Q.push({topic:'Capacitor',link:'capacitor',type:'mc',title:'Which way round?',prompt:'An <b>electrolytic</b> capacitor has a + leg. Where does it go?',
+ options:['To the side with the higher voltage','To the side with the lower voltage','Either way: capacitors have no polarity','To ground, always'],correct:0,
+ draw(ctx,S){wire(ctx,[[200,170],[370,170]]);W(ctx,[[370,140],[370,200]],WIRE,5);ctx.strokeStyle=WIRE;ctx.lineWidth=5;ctx.beginPath();ctx.arc(400,170,24,Math.PI*0.72,Math.PI*1.28);ctx.stroke();wire(ctx,[[380,170],[600,170]]);txt(ctx,'+',356,132,PAL.redSoft,22);
+  if(done(S)){txt(ctx,'higher voltage',200,155,PAL.redSoft,13,'left');txt(ctx,'lower voltage',600,155,PAL.muted,13,'right');txt(ctx,'reversed, it heats up and can burst',400,280,PAL.good,14);}},
+ explain:['✓ The + leg (the longer one; the stripe marks the − side) goes to the higher voltage. Reversed, an electrolytic leaks, heats up and can burst.','That\'s backwards.','Ceramic capacitors have no polarity; electrolytics do.','The − leg often goes to ground, but the rule is "+ to the higher side".']});
+
 // ===== end of more challenges =====
-const ST=Q.map(()=>({ans:null,done:false,ta:0,time:0,dt:0,slots:{},val:null,testing:false}));
-const RES=Q.map(()=>null);let cur=0;
+// ----- categories: every question belongs to one; the full quiz is ordered by category
+const CATS=[['Core ideas & formulas','⛰'],['Components','Ω'],['Sensors','☀'],['Microchips','▣'],['Circuits & builds','🛠']];
+const CAT_OF={'Core ideas':0,Formulas:0,Resistor:1,Capacitor:1,Diode:1,LED:1,Transistor:1,Sensors:2,Microchips:3,Build:4,Circuits:4};
+Q.forEach((q,i)=>{q.cat=CAT_OF[q.topic]??4;q._i=i;});
+Q.sort((a,b)=>a.cat-b.cat||a._i-b._i);
+// mix the answer positions of questions that don't set their own order
+const PERM=[[1,0,2,3],[2,3,0,1],[3,1,0,2],[1,2,3,0],[0,2,1,3],[2,0,3,1]];
+Q.forEach((q,i)=>{if(!q.order&&q.options&&q.options.length===4)q.order=PERM[i%PERM.length];});
+
+const fresh=()=>({ans:null,done:false,ta:0,time:0,dt:0,slots:{},val:null,testing:false});
+const ST=Q.map(fresh),RES=Q.map(()=>null);
+const ALL=Q.map((_,i)=>i);let LIST=ALL,RANDOM=false,cur=0;
+const qi=()=>LIST[cur];
 const TYPE={pick:'🧩 Pick the part',value:'🎚️ Choose the value',mc:'🔮 What will happen?',build:'🛠️ Build it'};
-function score(){const a=RES.filter(r=>r!==null).length,c=RES.filter(r=>r===true).length;$('qScore').innerHTML=`Score <b>${c}</b> / ${a} answered · ${Q.length} total`;}
-function dotsBar(){$('qDots').innerHTML=Q.map((q,i)=>`<button class="qd ${i===cur?'cur':''} ${RES[i]===true?'ok':RES[i]===false?'ko':''}" data-i="${i}" title="${q.title}">${i+1}</button>`).join('');
-  document.querySelectorAll('.qd').forEach(b=>b.onclick=()=>go(+b.dataset.i));}
+$('qCount').textContent=Q.length;
+function score(){const r=LIST.map(i=>RES[i]),a=r.filter(x=>x!==null).length,c=r.filter(x=>x===true).length;
+  $('qScore').innerHTML=RANDOM?`🎲 Random round · <b>${c}</b> / ${a} answered · ${LIST.length} questions`:`Score <b>${c}</b> / ${a} answered · ${Q.length} total`;}
+const dotBtn=(p,i)=>`<button class="qd ${p===cur?'cur':''} ${RES[i]===true?'ok':RES[i]===false?'ko':''}" data-p="${p}" title="${Q[i].title}">${p+1}</button>`;
+function dotsBar(){let h='';
+  if(RANDOM)h=LIST.map((i,p)=>dotBtn(p,i)).join('');
+  else CATS.forEach(([n,ic],k)=>{const ps=LIST.map((i,p)=>[i,p]).filter(([i])=>Q[i].cat===k);if(ps.length)h+=`<div class="qcat"><span>${ic} ${n}</span>${ps.map(([i,p])=>dotBtn(p,i)).join('')}</div>`;});
+  $('qDots').innerHTML=h;document.querySelectorAll('#qDots .qd').forEach(b=>b.onclick=()=>go(+b.dataset.p));
+  $('qModeAll').classList.toggle('active',!RANDOM);$('qModeRnd').classList.toggle('active',RANDOM);}
 function feedback(ok,html,link){const f=$('qFeedback');f.hidden=false;f.className='qfb '+(ok?'ok':'ko');
   f.innerHTML=`<b>${ok?'✓ Correct!':'✗ Not quite.'}</b> ${html}<div style="margin-top:8px"><a class="navlink" href="#${link}">📖 Review the lesson</a> &nbsp; <button id="qRetry">↺ Try again</button></div>`;
-  $('qRetry').onclick=()=>{Object.assign(ST[cur],{ans:null,done:false,ta:0,slots:{},val:null,testing:false,burnt:false,vc:0,off:0});render();};}
-function record(ok){if(RES[cur]===null)RES[cur]=ok;score();dotsBar();}
-function render(){const q=Q[cur],S=ST[cur];$('quizResults').hidden=true;$('quizCard').hidden=false;
-  $('qMeta').innerHTML=`<span class="qtype">${TYPE[q.type]}</span> <span class="qtopic">${q.topic}</span> <span class="hint">Question ${cur+1} of ${Q.length}</span>`;
+  $('qRetry').onclick=()=>{Object.assign(ST[qi()],{ans:null,done:false,ta:0,slots:{},val:null,testing:false,burnt:false,vc:0,off:0});render();};}
+function record(ok){if(RES[qi()]===null)RES[qi()]=ok;score();dotsBar();}
+function render(){const q=Q[qi()],S=ST[qi()];$('quizResults').hidden=true;$('quizCard').hidden=false;
+  $('qMeta').innerHTML=`<span class="qtype">${TYPE[q.type]}</span> <span class="qtopic">${CATS[q.cat][1]} ${CATS[q.cat][0]} · ${q.topic}</span> <span class="hint">Question ${cur+1} of ${LIST.length}</span>`;
   $('qTitle').textContent=q.title;$('qPrompt').innerHTML=q.prompt;$('qFeedback').hidden=true;score();dotsBar();
   const C=$('qControls');C.innerHTML='';
   if(q.type==='pick'||q.type==='mc'){const g=document.createElement('div');g.className='qopts';(q.order||q.options.map((_,k)=>k)).forEach(i=>{const o=q.options[i];const b=document.createElement('button');b.textContent=o;
       if(S.ans!==null){b.disabled=true;if(i===q.correct)b.className='right';else if(i===S.ans)b.className='wrong';}
-      b.onclick=()=>{if(S.ans!==null)return;S.ans=i;S.ta=0;S.done=true;const ok=i===q.correct;record(ok);render();feedback(ok,q.explain[i]+(ok?'':' <i>'+q.explain[q.correct]+'</i>'),q.link);};g.appendChild(b);});C.appendChild(g);
+      b.onclick=()=>{if(S.ans!==null)return;S.ans=i;S.ta=0;S.done=true;const ok=i===q.correct;record(ok);render();};g.appendChild(b);});C.appendChild(g);
     if(S.ans!==null){const ok=S.ans===q.correct;feedback(ok,q.explain[S.ans]+(ok?'':' <i>'+q.explain[q.correct]+'</i>'),q.link);}}
   else if(q.type==='value'){const sl=q.slider;if(S.sv===undefined)S.sv=sl.def;
     C.innerHTML=`<div class="controls"><label class="slider" style="flex:1">Your choice<input id="qVal" type="range" min="${sl.min}" max="${sl.max}" step="0.01" value="${S.sv}" style="flex:1;width:auto" ${S.done?'disabled':''}></label><b id="qValT" style="min-width:90px;font-size:1.2rem;color:${PAL.yellow}"></b><button id="qCheck" class="active" ${S.done?'disabled':''}>✔ Check</button></div>`;
@@ -534,18 +683,28 @@ function render(){const q=Q[cur],S=ST[cur];$('quizResults').hidden=true;$('quizC
     r.innerHTML=`<button id="qTest" class="active" ${ready?'':'disabled'}>▶ Test circuit</button>${ready?'':'<span class="hint">Fill every slot first.</span>'}`;C.appendChild(r);
     $('qTest').onclick=()=>{S.testing=true;S.ta=0;S.burnt=false;S.vc=0;if(!S.done){S.done=true;record(q.judge(S.slots));}render();};
     if(S.done){const ok=q.judge(S.slots);feedback(ok,q.explain(S),q.link);}}
-  $('qPrev').disabled=cur===0;$('qNext').textContent=cur===Q.length-1?'🏁 Results':'Next →';}
-function go(i){cur=Math.max(0,Math.min(Q.length-1,i));render();const card=$('quizCard');if(card.getBoundingClientRect().top<0)card.scrollIntoView({behavior:'smooth'});}
-$('qPrev').onclick=()=>go(cur-1);$('qNext').onclick=()=>{if(cur===Q.length-1)results();else go(cur+1);};$('qResults').onclick=results;
-$('qBack').onclick=()=>render();$('qRestart').onclick=()=>{ST.forEach((s,i)=>ST[i]={ans:null,done:false,ta:0,time:0,dt:0,slots:{},val:null,testing:false});RES.fill(null);cur=0;render();};
-function results(){const c=RES.filter(r=>r===true).length,a=RES.filter(r=>r!==null).length;$('quizCard').hidden=true;$('quizResults').hidden=false;
-  const topics={};Q.forEach((q,i)=>{topics[q.topic]=topics[q.topic]||{ok:0,n:0,link:q.link};if(RES[i]!==null){topics[q.topic].n++;if(RES[i])topics[q.topic].ok++;}});
-  const pct=a?Math.round(c/Q.length*100):0;const msg=pct>=85?'⚡ Excellent! You\'ve really understood the lessons.':pct>=60?'👍 Good work. Review the topics below that weren\'t perfect.':'📖 A good start. Re-read the lessons below, then try again.';
-  $('qResBody').innerHTML=`<p class="tldr" style="font-size:1.3rem"><b>${c} / ${Q.length}</b> correct (${a} answered). ${msg}</p><table>${Object.entries(topics).map(([t,v])=>`<tr><td>${t}</td><td>${v.n?v.ok+' / '+v.n:'not answered'} ${v.n&&v.ok<v.n?`· <a class="navlink" href="#${v.link}">review</a>`:v.n?'✓':''}</td></tr>`).join('')}</table>
-  <div class="qdots" style="margin-top:14px">${Q.map((q,i)=>`<button class="qd ${RES[i]===true?'ok':RES[i]===false?'ko':''}" data-i="${i}" title="${q.title}">${i+1}</button>`).join('')}</div>`;
-  document.querySelectorAll('#qResBody .qd').forEach(b=>b.onclick=()=>go(+b.dataset.i));}
+  $('qPrev').disabled=cur===0;$('qNext').textContent=cur===LIST.length-1?'🏁 Results':'Next →';}
+function go(p){cur=Math.max(0,Math.min(LIST.length-1,p));render();const card=$('quizCard');if(card.getBoundingClientRect().top<0)card.scrollIntoView({behavior:'smooth'});}
+// modes: all questions by category, or a fresh round of 10 random ones
+function startAll(){RANDOM=false;LIST=ALL;cur=0;render();}
+function startRandom(){const pool=ALL.slice();for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]];}
+  LIST=pool.slice(0,10);LIST.forEach(i=>{ST[i]=fresh();RES[i]=null;});RANDOM=true;cur=0;render();$('quizCard').scrollIntoView({behavior:'smooth'});}
+$('qModeAll').onclick=startAll;$('qModeRnd').onclick=startRandom;$('qRandomTop').onclick=startRandom;
+$('qPrev').onclick=()=>go(cur-1);$('qNext').onclick=()=>{if(cur===LIST.length-1)results();else go(cur+1);};$('qResults').onclick=results;
+$('qBack').onclick=()=>render();
+$('qRestart').onclick=()=>{if(RANDOM){startRandom();return;}ST.forEach((s,i)=>ST[i]=fresh());RES.fill(null);cur=0;render();};
+function results(){const r=LIST.map(i=>RES[i]),c=r.filter(x=>x===true).length,a=r.filter(x=>x!==null).length,n=LIST.length;$('quizCard').hidden=true;$('quizResults').hidden=false;
+  const cats={};LIST.forEach(i=>{const k=Q[i].cat;cats[k]=cats[k]||{ok:0,n:0,asked:0,link:Q[i].link};cats[k].asked++;if(RES[i]!==null){cats[k].n++;if(RES[i])cats[k].ok++;else cats[k].link=Q[i].link;}});
+  const pct=Math.round(c/n*100);const msg=pct>=85?'⚡ Excellent! You\'ve really understood the lessons.':pct>=60?'👍 Good work. Review the categories below that weren\'t perfect.':'📖 A good start. Re-read the lessons below, then try again.';
+  const wrong=LIST.filter(i=>RES[i]===false);
+  $('qResBody').innerHTML=`<p class="tldr" style="font-size:1.3rem"><b>${c} / ${n}</b> correct${a<n?' ('+a+' answered)':''}. ${msg}</p>
+  <table>${Object.keys(cats).sort((x,y)=>x-y).map(k=>{const v=cats[k];return `<tr><td>${CATS[k][1]} ${CATS[k][0]}</td><td>${v.n?v.ok+' / '+v.n:'not answered'}${v.n<v.asked&&v.n?' ('+(v.asked-v.n)+' skipped)':''} ${v.n&&v.ok<v.n?`· <a class="navlink" href="#${v.link}">review</a>`:v.n?'✓':''}</td></tr>`;}).join('')}</table>
+  ${wrong.length?`<h3 class="mt-m">To review</h3><ul>${wrong.map(i=>`<li>${Q[i].title} · <a class="navlink" href="#${Q[i].link}">📖 lesson</a></li>`).join('')}</ul>`:''}
+  <div class="qdots" style="margin-top:14px">${LIST.map((i,p)=>`<button class="qd ${RES[i]===true?'ok':RES[i]===false?'ko':''}" data-p="${p}" title="${Q[i].title}">${p+1}</button>`).join('')}</div>`;
+  $('qRestart').textContent=RANDOM?'🎲 10 new random questions':'🔄 Start over';
+  document.querySelectorAll('#qResBody .qd').forEach(b=>b.onclick=()=>go(+b.dataset.p));}
 render();
-loop((dt,now)=>{const S=ST[cur];S.time+=dt;S.ta+=dt;S.dt=dt;
-  const c=$('cQuiz'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);try{Q[cur].draw.call(Q[cur],ctx,S);}catch(e){console.error(e);}});
+loop((dt,now)=>{const S=ST[qi()];S.time+=dt;S.ta+=dt;S.dt=dt;
+  const c=$('cQuiz'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);try{Q[qi()].draw.call(Q[qi()],ctx,S);}catch(e){console.error(e);}});
 
 })();

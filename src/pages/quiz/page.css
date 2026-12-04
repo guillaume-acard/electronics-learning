@@ -12,3 +12,6 @@
   .qopts button.right{background:#065f46;color:#d1fae5}.qopts button.wrong{background:#7f1d1d;color:#fee2e2}
   .qfb{margin-top:14px;padding:14px 16px;border-radius:10px;line-height:1.6}
   .qfb.ok{background:#052e1f;border-left:5px solid var(--good)}.qfb.ko{background:#2a1215;border-left:5px solid var(--bad)}
+  .qcat{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
+  .qcat>span{min-width:190px;color:var(--muted);font-weight:700;font-size:.85rem}
+  .qmodes{margin-bottom:6px}

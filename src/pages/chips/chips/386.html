@@ -9,5 +9,129 @@
   </div>
   <canvas id="c386" width="800" height="270"></canvas>
   <p class="hint">The output sits at half the supply (4.5 V) and swings up and down around it. That's why there's a big <b>220 µF capacitor</b> before the speaker: it blocks the 4.5 V DC and passes the music, exactly the coupling trick from the <a data-page="capacitor" class="navlink">capacitor page</a>. Push the gain too far and the swing hits 0 V / 9 V and clips, which is the Ruby's overdrive.</p>
+  <p class="hint">What does each pin really do, and why all those capacitors? The <a href="#s386b" class="navlink">pin-by-pin part below</a> builds the Ruby amp one pin at a time, with an oscilloscope (and sound) for each step.</p>
   <x-chip-widgets chip="386" name="LM386"/>
+
+  <div id="s386b">
+  <h3 class="cx-h">🪜 Pin by pin: building the Ruby amp one step at a time</h3>
+  <p class="tldr">Inside, the LM386 is a <b>difference amplifier with a power output</b>. It looks at <b>pin 3 (+) minus pin 2 (−)</b>, multiplies it by the <b>gain</b> (20, or up to 200 with something between <b>pins 1 and 8</b>) and copies the result on <b>pin 5</b>, strong enough for a speaker. Pin 5 <b>rests at half the supply</b> (4.5 V) so it can swing up <i>and</i> down with the music. <b>Pin 7</b> steadies that resting point. Power goes in on <b>pin 6</b> (+) and <b>pin 4</b> (ground).</p>
+  <p>Step 0 covers power. Then we add one or two pins per step, until the whole Ruby is built. Each step is a real circuit you can build on the breadboard. The schematic keeps the pins <b>where they are on the real chip</b> (seen from above, notch at the top: 1 to 4 down the left, 8 to 5 up the right), shows the voltage on each leg (<b>~</b> = plus the music) and colours the wires by their resting voltage (grey = 0 V, red = 9 V). Music is far too fast for a 6-second chart (a guitar string vibrates 110 times per second), so most lanes are an <b>oscilloscope</b>: they show only the last <b>20 ms</b>, about two vibrations, held still like on a real scope. Lanes marked <b>6 s</b> are slow charts of the last 6 seconds. The note is plucked again every 2 seconds.</p>
+  <div class="controls" id="a86Steps"></div>
+  <div class="controls">
+    <button id="a86Pluck" data-steps="1 2 3 4 5">🎸 Pluck</button>
+    <span data-steps="1 2 3 4 5"><x-slider id="a86Vol" min="0" max="1" step="0.01" value="0.7">🎚 Volume pot</x-slider></span>
+    <span data-steps="2" class="hint">Pin 5 → speaker:</span><span id="a86Cap" data-steps="2"></span>
+    <span data-steps="3 4 5" class="hint">Pins 1–8:</span><span id="a86G" data-steps="3 4 5"></span>
+    <span id="a86KBox"><x-slider id="a86K" min="0" max="1" step="0.01" value="0.3">Gain knob</x-slider></span>
+    <span data-steps="4" class="hint">Pin 7:</span><span id="a86P7" data-steps="4"></span>
+    <span data-steps="4" class="hint">Zobel:</span><span id="a86Zo" data-steps="4"></span>
+    <span data-steps="4" class="hint">Supply:</span><span id="a86Sup" data-steps="4"></span>
+    <span data-steps="5" class="hint">Input:</span><span id="a86In" data-steps="5"></span>
+    <button id="a86Listen">🔊 Listen</button>
+    <button id="a86Pow">🔌 Power off and on</button>
+    <button id="a86Pause">⏸ Pause</button>
+    <span class="hint">Speed:</span><span id="a86Spd"></span>
+  </div>
+  <canvas id="c386s" width="800" height="470"></canvas>
+  <p class="hint">🔊 <b>Listen</b> plays the simulated pin 5 (keep your volume low). It's a rough imitation of a plucked string, not a recording, but the differences between the steps (clean or clipped, bright or dull, hum, fizz) are the real ones.</p>
+
+  <div class="box q86step" data-step="0">
+    <h4>Step 0 · Pins 6 and 4: power, and why pin 5 rests at 4.5 V</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 4 (GND)</b> to ground and <b>pin 6 (VS)</b> to +9 V (the battery, through the power switch). <i>Why:</i> the chip needs power, and every bit of sound power that reaches the speaker comes from this battery, not from the guitar.</li>
+      <li>Right beside the chip, from pin 6 to ground: a <b>100 nF</b> ceramic capacitor and a <b>100 µF</b> electrolytic (+ leg on pin 6). <i>Why:</i> a loud bass note pulls big gulps of current (0.3 A and more), and the battery, through its long wires, reacts too slowly. The 100 µF is a <b>local water tank</b> right next to the chip; the 100 nF covers the very fast gulps, which the big one is too slow for. Without them the supply wobbles, and in an amplifier a wobbling supply means hum, buzz or squeals.</li>
+      <li>For this test only: <b>pins 2 and 3 to ground</b>. <i>Why:</i> no input yet, and an input left in the air picks up hum and radio from everything around.</li>
+      <li>Pins 1, 7, 8 and 5: nothing for now.</li>
+    </ol>
+    <p><b>What happens:</b> no music, but pin 5 is not at 0 V: it sits at <b>4.5 V</b>, half the supply, and the chip takes about <b>4 mA</b> from the battery (a 9 V battery lasts about 100 hours like that). Press <b>🔌 Power off and on</b>: pin 5 drops to 0 V and climbs back to half.</p>
+    <p><b>Why half the supply?</b> Sound is a vibration: the speaker cone must be pushed out <i>and</i> pulled in. The output can only move between 0 V and 9 V, so it rests in the middle and has room to swing both ways. Water analogy: a tank kept half full, so you can both add and take water. If it rested at 0 V it could only go up, and half of every wave would be cut off. The LM386 finds this middle by itself: no resistors to adjust, unlike a single transistor.</p>
+  </div>
+  <div class="box q86step" data-step="1">
+    <h4>Step 1 · Pin 3 (IN+) and pin 2 (IN−): the signal goes in</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>Keep step 0. Remove the wire from pin 3 to ground.</li>
+      <li>A <b>10 kΩ pot</b> (the volume): one end to the signal (the tip of the input jack), the other end to ground, the <b>middle leg (wiper) to pin 3</b>. <i>Why:</i> a pot is a voltage divider with a moving tap: the wiper gives anything from 0 % to 100 % of the signal. Move the 🎚 slider.</li>
+      <li>The sleeve of the jack to ground. <b>Pin 2 stays on ground.</b> <i>Why:</i> see below.</li>
+    </ol>
+    <p><b>What happens:</b> the signal is a tiny wobble around 0 V, about ±0.1 V (here a strong, clean source; step 5 shows what a bare guitar really gives). Pin 5 copies its shape <b>20 times bigger</b>, around 4.5 V: <b>pin 5 = 4.5 V + 20 × pin 3</b>. The scope shows pin 3 in <b>mV</b> (thousandths of a volt) and pin 5 in volts: same shape, very different size. Watch the note fade: the swing shrinks, and the slow lane shows each pluck dying away.</p>
+    <p><b>Why no bias resistors on pin 3?</b> Inside, each input has about <b>50 kΩ to ground</b>. A signal that wobbles around 0 V can go straight in. (A general-purpose op-amp like the LM358 on a single 9 V supply needs its input lifted to half the supply first; the LM386 is made for audio and does it inside.)</p>
+    <p><b>Why is pin 2 grounded?</b> The chip amplifies the <b>difference</b>: pin 3 minus pin 2. Pin 3 is the <b>"+" input</b>: a signal there comes out the same way up. Pin 2 is the <b>"−" input</b>: a signal there comes out <b>upside down</b>. We need only one input, so the other is tied to ground, the reference. Left floating, pin 2 would pick up hum and add it to the sound.</p>
+  </div>
+  <div class="box q86step" data-step="2">
+    <h4>Step 2 · Pin 5 (OUT): 220 µF and the speaker</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li>From pin 5: a <b>220 µF</b> electrolytic capacitor (+ leg on the pin 5 side) → the <b>8 Ω speaker</b> → ground. <i>Why:</i> pin 5 has the music, but riding on 4.5 V. The capacitor lets the music through and blocks the 4.5 V.</li>
+      <li>Variant (choose "no capacitor"): the speaker straight on pin 5. Don't leave it like that for real, even for a minute.</li>
+    </ol>
+    <p><b>What happens:</b> with the 220 µF, the speaker sees only the music, swinging <b>above and below 0 V</b>, and the current goes back and forth (± about 100 mA here). When the note dies, the current is zero. Water analogy: the capacitor is a <b>rubber membrane</b> across the pipe: no water can flow through it steadily, but every push and pull goes through.</p>
+    <p><b>Without the capacitor:</b> 4.5 V sits on the 8 Ω speaker all the time: 4.5 ÷ 8 ≈ <b>0.56 A</b>, music or not (the 6 s lane). The cone is pushed off-centre (it can't swing freely), the voice coil heats, the battery is empty in about an hour and the chip overheats. That's why almost every single-supply amplifier has this big capacitor.</p>
+    <p><b>Why so big (220 µF)?</b> With only 8 Ω behind it, a capacitor passes high notes easily but blocks low ones. The limit is about 1 ÷ (2π × 8 Ω × 220 µF) ≈ <b>90 Hz</b>: lower notes are weakened. A 10 µF there would cut everything under 2000 Hz (a tinny phone sound). 470 µF lowers the limit to about 42 Hz, more bass, if the speaker can do it.</p>
+  </div>
+  <div class="box q86step" data-step="3">
+    <h4>Step 3 · Pins 1 and 8 (GAIN): from ×20 to ×200, and the overdrive</h4>
+    <p><b>Build:</b> try the three choices.</p>
+    <ol>
+      <li><b>Open</b>: nothing between pins 1 and 8: gain <b>20</b>.</li>
+      <li>A <b>10 µF</b> capacitor between pins 1 and 8 (+ leg on pin 1): gain <b>200</b>.</li>
+      <li><b>The Ruby way</b>: a <b>1 kΩ pot</b> (used as a variable resistor: wiper and one end) in series with the 10 µF: the gain knob, from about <b>40</b> (1 kΩ) to <b>200</b> (0 Ω). <i>Why a pot in series:</i> it decides how much of the 10 µF's effect you get.</li>
+    </ol>
+    <p><b>What happens inside:</b> the gain is set by resistors in the chip: 2 × 15 kΩ ÷ (150 Ω + 1.35 kΩ) = <b>20</b>. The 1.35 kΩ sits between pins 1 and 8. Put a capacitor across it and, for music, it's bypassed: 2 × 15 kΩ ÷ 150 Ω = <b>200</b>. With the 1 kΩ in series, the 1.35 kΩ is only partly bypassed: 1.35 kΩ in parallel with 1 kΩ = 574 Ω, gain = 30 000 ÷ (150 + 574) ≈ <b>41</b>.</p>
+    <p><b>Why a capacitor and not a plain wire?</b> Pins 1 and 8 sit at a DC voltage inside the chip. A wire would also change the DC, and move pin 5 away from 4.5 V. The capacitor (the rubber membrane again) acts only on the music.</p>
+    <p><b>Clipping = overdrive:</b> pin 5 can't reach 0 V or 9 V: the output transistors need some voltage across them, so it stays between about <b>1.2 V and 7.8 V</b>, ±3.3 V around 4.5 V (the dashed lines). Ask ×200 of a 70 mV signal and you'd need ±14 V: impossible. The tops of the wave are <b>sliced flat</b>. Flat tops add new harmonics, and that's the crunchy <b>overdrive</b> sound of the Ruby. Press 🔊 <b>Listen</b> and switch between ×20 and ×200.</p>
+    <p><b>Why does it clean up when you play softly?</b> Clipping depends on how big the input is. Lower the 🎚 volume (or pluck softer) and the wave fits between the limits again. Guitarists love this: the amp crunches when you dig in and stays clean when you play gently.</p>
+  </div>
+  <div class="box q86step" data-step="4">
+    <h4>Step 4 · Pin 7 (BYPASS) and the Zobel: quiet and stable</h4>
+    <p><b>Build:</b></p>
+    <ol>
+      <li><b>Pin 7</b> → a <b>10 µF</b> capacitor (+ leg on pin 7) → ground. <i>Why:</i> below.</li>
+      <li>The <b>Zobel network</b>: from pin 5 to ground, a <b>10 Ω</b> resistor in series with a <b>47 nF</b> capacitor, right at the chip (on the pin 5 side of the 220 µF). <i>Why:</i> below.</li>
+    </ol>
+    <p>They start removed here, so you see what goes wrong. Add them back one at a time, and try the wall adapter. (What the scope shows here is illustrative: the real effects are faster or smaller, but they look and sound like this.)</p>
+    <p><b>Without the Zobel:</b> at very high frequencies the speaker coil and its wires stop behaving like a plain 8 Ω, and an amplifier with high gain can start to <b>oscillate by itself</b>, hundreds of thousands of times per second, often only on the loud parts of the wave. You don't hear the oscillation directly, but the chip heats, the battery drains and the sound turns harsh and fizzy. On the scope it's the fuzzy band on pin 5 (drawn much slower than reality). The Zobel gives pin 5 a steady 10 Ω load <b>only at those very high frequencies</b>: the 47 nF is a closed door for music (3400 Ω at 1 kHz) and an open door far above it.</p>
+    <p><b>Without the pin 7 capacitor:</b> pin 7 is the middle of the chip's internal divider that makes the 4.5 V resting point. Whatever wobbles on the supply wobbles that point, and goes straight to the speaker. The 10 µF steadies it (a water tank that smooths the level). With a cheap <b>wall adapter</b>, the supply carries a 100 Hz ripple: without the capacitor you hear it as <b>hum</b>. With the <b>battery</b>, its voltage dips on every loud note, and the dips leak into the sound. Bonus: with the capacitor, pin 5 rises slowly at switch-on (press 🔌), so the speaker gives a softer "thump".</p>
+  </div>
+  <div class="box q86step" data-step="5">
+    <h4>Step 5 · The Ruby input: a J310 buffer before pin 3</h4>
+    <p><b>Build:</b> compare the two choices.</p>
+    <ol>
+      <li>Guitar jack tip → the <b>gate</b> of the <b>J310</b> JFET, and a <b>1 MΩ</b> from the gate to ground. <i>Why:</i> the 1 MΩ holds the gate at 0 V (no floating input) while being a very light load: the pickup barely notices it.</li>
+      <li>J310 <b>drain</b> → +9 V.</li>
+      <li>J310 <b>source</b> → <b>3.3 kΩ</b> → ground. <i>Why:</i> it lets a current flow through the JFET. The source settles a couple of volts above the gate and <b>follows</b> it: a "source follower".</li>
+      <li>Source → <b>1 µF</b> (+ leg on the source side) → the top of the volume pot (wiper to pin 3 as before). <i>Why:</i> the source sits at about 2.5 V. The capacitor passes the music and blocks that DC, so pin 3 still gets a signal around 0 V.</li>
+      <li>Everything else as in steps 0 to 4: gain knob, pin 7 capacitor, Zobel, 220 µF and speaker. That's the complete Ruby.</li>
+    </ol>
+    <p><b>What happens, "straight in":</b> a pickup is a coil of very thin wire: about 8 kΩ and a big inductance. Straight into the amp, it has to feed the 10 kΩ volume pot and the chip's 50 kΩ input together, about <b>8.3 kΩ</b>. It loses about half its voltage, and its coil with this load acts as a <b>low-pass filter</b> around 1 kHz: the high harmonics (the "sparkle") are lost. Quieter and duller: look at the bars and 🔊 listen.</p>
+    <p><b>Through the J310:</b> the pickup now sees 1 MΩ, almost nothing: full level and all its harmonics. The J310 then feeds the pot with ease, because its current comes from the 9 V supply, not from the pickup. Its gain is a hair under 1 (×0.9): a buffer doesn't amplify the voltage, it adds <b>strength</b>.</p>
+    <p><b>Water analogy:</b> the pickup is a tiny pump with a thin pipe. Connect a wide drain to it and its pressure collapses. The JFET is a valve worked by pressure alone (the gate takes no water) that opens a big tap from the 9 V tank: the copy has the same shape, with plenty of flow behind it.</p>
+  </div>
+
+  <div class="box">
+    <h4>❓ Questions you might have</h4>
+    <details class="qa"><summary>How loud is it really?</summary>
+      <p>Pin 5 can swing about ±3.3 V around 4.5 V. Into 8 Ω that's 3.3² ÷ (2 × 8) ≈ <b>0.7 W</b> just before clipping. Fine for practising at home, not for a band. A bigger speaker (more efficient) sounds louder with the same chip.</p>
+    </details>
+    <details class="qa"><summary>Can I use a 4 Ω or 16 Ω speaker?</summary>
+      <p>Yes. A <b>4 Ω</b> one takes twice the current: a bit louder, but the chip gets warmer, the battery drains faster, and the 220 µF then cuts the bass below about 180 Hz (use 470 µF). A <b>16 Ω</b> one is quieter but easy on the chip and the battery.</p>
+    </details>
+    <details class="qa"><summary>Why does the sound get fuzzier as the battery gets weak?</summary>
+      <p>The limits come closer: with 7 V instead of 9 V, pin 5 rests at 3.5 V and can only swing about ±2.3 V, so it clips sooner. A tired battery also dips more on loud notes. Some players use a weak battery on purpose for a "saggier" sound.</p>
+    </details>
+    <details class="qa"><summary>Why can't I just put more gain, like ×1000?</summary>
+      <p>200 is the most the LM386 can do with its internal resistors. More gain also means more hiss and more risk of oscillation. For more distortion, put an effect in front, like the fuzz pedal (project 18).</p>
+    </details>
+    <details class="qa"><summary>Can the inputs take a negative voltage?</summary>
+      <p>Yes, a little: the inputs are made to wobble around 0 V, about ±0.4 V at most. That's plenty for a guitar or a phone at low volume. A hotter signal should go through the volume pot first.</p>
+    </details>
+    <details class="qa"><summary>Does the chip get hot?</summary>
+      <p>Idle, it takes 4 mA × 9 V = 0.036 W: stone cold. Playing loud, it gets warm, never hot to the touch in a correct circuit. If it's hot with no music, something is wrong: a missing 220 µF (step 2) or an oscillation (step 4, no Zobel).</p>
+    </details>
+    <details class="qa"><summary>Why is the oscillation drawn so slowly?</summary>
+      <p>A real one runs at hundreds of thousands of cycles per second: in 20 ms that's thousands of wiggles, far finer than a screen pixel. Real scopes show it as a thick, fuzzy line, which is what the drawing imitates.</p>
+    </details>
+  </div>
+  </div>
 </section>

@@ -1,7 +1,7 @@
 
 <section>
   <h2><span class="num">?</span>How the quiz works</h2>
-  <p>31 challenges based on the lessons. Each one shows a circuit. Your answer is <b>put into the circuit and simulated</b>, so you see what really happens, whether you were right or wrong.</p>
+  <p><span id="qCount">50</span> challenges based on the lessons, grouped in five categories (core ideas &amp; formulas, components, sensors, microchips, circuits &amp; builds). Each one shows a circuit. Your answer is <b>put into the circuit and simulated</b>, so you see what really happens, whether you were right or wrong.</p>
   <div class="cards">
     <div class="card"><div class="ico">🧩</div><h3>Pick the part</h3><p>A circuit has a gap marked <b>?</b>. Choose which component belongs there.</p></div>
     <div class="card"><div class="ico">🎚️</div><h3>Choose the value</h3><p>Pick an approximate strength (ohms, farads…) with a slider, then test it.</p></div>
@@ -9,9 +9,11 @@
     <div class="card"><div class="ico">🛠️</div><h3>Build it</h3><p>Fill several slots to make a circuit that does a job, then press <b>Test circuit</b>.</p></div>
   </div>
   <p class="hint">Only your <b>first</b> answer counts towards the score, but you can retry as often as you like to experiment.</p>
+  <div class="controls mt-m"><button id="qRandomTop" class="active">🎲 Ask me 10 random questions</button><span class="hint">A short round from every category, with your score at the end.</span></div>
 </section>
 
 <section id="quizCard">
+  <div class="controls qmodes"><button id="qModeAll">📚 All questions, by category</button><button id="qModeRnd">🎲 10 random questions</button></div>
   <div class="qtop">
     <div id="qMeta" class="qmeta"></div>
     <div id="qScore" class="qscore"></div>

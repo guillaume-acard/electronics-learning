@@ -3,6 +3,7 @@ themes.py gives the menu groups and the order. Add a project: write projects/pNN
 breadboard layout and demo) and add its id to themes.py."""
 import importlib.util, os
 from components import tag
+from rcode import annotate
 from themes import THEMES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,9 +23,9 @@ def projects():
 
 def section(p, group=None):
     g = f' data-group="{group}"' if group else ''
-    need = ''.join(f'<li>{x}</li>' for x in p.NEED)
+    need = ''.join(f'<li>{annotate(x)}</li>' for x in p.NEED)
     how = ''.join(f'<p>{x}</p>' for x in p.HOW)
-    steps = ''.join(f'<li><label><input type="checkbox"><span>{x}</span></label></li>' for x in p.STEPS)
+    steps = ''.join(f'<li><label><input type="checkbox"><span>{annotate(x)}</span></label></li>' for x in p.STEPS)
     variants = ''.join(f'<tr><td>{a}</td><td>{b}</td></tr>' for a, b in p.VARIANTS)
     return f'''
 <section id="{p.ID}" data-menu="{p.MENU}" data-icon="{p.NUM}"{g}>

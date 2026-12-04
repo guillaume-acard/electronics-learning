@@ -237,7 +237,7 @@ PAGES = [
            'tag': '26 breadboard projects grouped by theme (dice, siren, fuzz pedal, counter, thermometers, infrared alarm, motors and more), with parts lists '
                   'and variants to try, plus two real-life builds.',
            'facts': ['🧰 Parts lists', '🧪 Variants to test', '🔊 Buzzer · 🔋 Charger · 🌙 Night lamp']},
-  'js': ['@helpers', '@helpers2', '@breadboard', 'lib.js', 'projects/*.js', 'init.js'],   # shared, one file per project, then wiring + loops
+  'js': ['@helpers', '@helpers2', '@breadboard', 'lib.js', 'projects/*.js', 'partpop.js', 'init.js'],   # shared, one file per project, then wiring + loops
   'card': {'svg': '<svg viewBox="0 0 120 60"><rect x="10" y="10" width="100" height="40" rx="4" fill="#e5e7eb"/><path d="M14 16h92M14 44h92" stroke="#ef4444" '
                   'stroke-width="1.5"/><rect x="40" y="24" width="24" height="10" rx="4" fill="#d9b98a"/><circle cx="84" cy="29" r="6" fill="#ef4444"/></svg>',
            'title': 'Circuits to build',
@@ -270,12 +270,12 @@ PAGES = [
   'accent': '#facc15',
   'hero': {'eyebrow': 'Test yourself',
            'title': 'The Quiz',
-           'tag': '31 interactive circuit challenges: pick the part, choose the value, predict what happens, and build circuits that work.',
+           'tag': '52 interactive circuit challenges in 5 categories: pick the part, choose the value, predict what happens, build circuits that work. Or take a round of 10 random questions.',
            'facts': ['🧩 Pick the part', '🎚️ Choose the value', '🔮 What happens?', '🛠️ Build it']},
   'js': ['@helpers', '@helpers2', 'page.js'],
   'card': {'svg': '<svg viewBox="0 0 120 60"><circle cx="60" cy="30" r="24" fill="#facc15"/><text x="60" y="42" text-anchor="middle" font-size="32" font-weight="800" fill="#0b1120">?</text></svg>',
            'title': 'The Quiz',
-           'text': '31 interactive circuit challenges: pick the missing part, choose resistor and capacitor values, predict what happens, and build working circuits.',
+           'text': '52 interactive circuit challenges in 5 categories, plus a 10-question random round: pick the missing part, choose resistor and capacitor values, predict what happens, and build working circuits.',
            'accent': '#facc15',
            'open': 'Start the quiz →'}},
 ]

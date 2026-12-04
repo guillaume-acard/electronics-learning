@@ -17,3 +17,13 @@
   .wsteps li.done::before{content:"✓";background:var(--good);color:var(--bg)}
   .wsteps label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
   .wsteps input{margin-top:5px;width:18px;height:18px;flex-shrink:0;accent-color:var(--good)}
+
+/* resistor values: hover (or tap) to see the colour bands */
+.rc{position:relative;border-bottom:1px dotted var(--accent);cursor:help;white-space:nowrap}
+.rc:focus{outline:none}
+.rcpop{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:210px;padding:10px 12px;background:var(--raised);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.45);white-space:normal;font-weight:400;color:var(--ink);line-height:1.35}
+.rcpop svg{display:block;margin:6px 0 2px}
+.rcpop small{display:block;color:var(--ink-2);font-size:.78rem}
+.rcpop .rchint{color:var(--muted);margin-top:6px}
+.rc:hover .rcpop,.rc:focus .rcpop{display:block}

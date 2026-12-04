@@ -29,7 +29,8 @@ src/
     formulas/ sensors/ parts/ quiz/   page.html, page.js, hero.svg (+ page.css)
     chips/                      page.html (intro + the list of chips), lib.js, widgets.js, page.css
       chips/<id>.html, <id>.js  one pair per chip
-    circuits/                   page.html (intro), page.py (the project template), themes.py (menu order), lib.js, init.js
+    circuits/                   page.html (intro), page.py (the project template), themes.py (menu order), lib.js, init.js,
+                                partpop.js (part pictures for the hover popups that lib/rcode.py adds to values and part names)
       projects/<id>.py, <id>.js one pair per project: content data / breadboard layout + demo
     build/                      the Build lab: parts.js (catalog), board.js (holes, strips, placement, drawing),
                                 sim.js (simulator), check.js ("Check circuit"), page.js (the UI), scope.js (probes + time
